@@ -118,11 +118,17 @@
       GS.underwater.update(dt);
     }
 
-    if (GS.player && state.mode === "playing") {
+    const isGameOver = Boolean(GS.shoals && GS.shoals.state && GS.shoals.state.gameOver);
+
+    if (GS.player && state.mode === "playing" && !isGameOver) {
       GS.player.update(dt);
       if (GS.menu && GS.menu.updateDepthUI) {
         GS.menu.updateDepthUI(GS.player.getCurrentDepthMeters());
       }
+    }
+
+    if (GS.shoals && state.mode === "playing") {
+      GS.shoals.update(dt);
     }
 
     if (GS.mirrors && state.mode === "playing") {
@@ -158,6 +164,10 @@
 
     if (GS.sealanes && state.mode === "playing") {
       GS.sealanes.render(ctx);
+    }
+
+    if (GS.shoals && state.mode === "playing") {
+      GS.shoals.render(ctx);
     }
 
     if (GS.mirrors && state.mode === "playing") {
@@ -230,6 +240,9 @@
     }
     if (GS.sealanes) {
       GS.sealanes.init();
+    }
+    if (GS.shoals) {
+      GS.shoals.init();
     }
     start();
   }

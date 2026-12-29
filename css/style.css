@@ -693,6 +693,23 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
+.hud-hull {
+  color: #f4a498;
+  border-color: rgba(244, 146, 130, 0.36);
+  letter-spacing: 0.08em;
+}
+
+.hud-hull.is-low {
+  color: #ff7e6e;
+  border-color: rgba(255, 118, 98, 0.72);
+  animation: hullPulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes hullPulse {
+  from { box-shadow: 0 0 0 rgba(255, 118, 98, 0); }
+  to { box-shadow: 0 0 14px rgba(255, 118, 98, 0.45); }
+}
+
 #game-frame.is-playing #game-canvas {
   cursor: none;
 }

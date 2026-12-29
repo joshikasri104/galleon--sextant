@@ -505,6 +505,11 @@
     ctx.save();
     ctx.translate(player.x, player.y);
 
+    // Subtle blink shimmer during brief post-collision invulnerability
+    if (GS.shoals && GS.shoals.state && GS.shoals.state.invulnTimer > 0) {
+      ctx.globalAlpha = Math.sin(state.time.elapsed * 26) > 0 ? 0.52 : 0.95;
+    }
+
     // Subtle soft aura behind diver for crisp figure-ground readability
     const inSafeLane = GS.sealanes && GS.sealanes.isPlayerInSafeLane();
     const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, 38);

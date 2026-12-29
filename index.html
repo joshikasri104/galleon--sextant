@@ -224,6 +224,7 @@
           <div class="hud-left">
             <span id="hud-level-badge" class="depth-pill">Level 1 &bull; Sunlit Reef</span>
             <span id="hud-depth-badge" class="depth-pill hud-depth">Depth: 16 m</span>
+            <span id="hud-hull-badge" class="depth-pill hud-hull">Hull: &hearts;&hearts;&hearts;</span>
             <span id="hud-score-badge" class="depth-pill">Score: 0</span>
           </div>
           <div class="hud-right">
@@ -253,6 +254,23 @@
             </footer>
           </div>
         </div>
+
+        <!-- Hull Breach / Game Over Banner -->
+        <div id="gameover-banner" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gameover-title" hidden>
+          <div class="modal-card modal-narrow passage-card">
+            <header class="modal-header passage-header">
+              <div>
+                <p class="modal-kicker">Hull Breached</p>
+                <h2 id="gameover-title" class="modal-title">Diver Stranded</h2>
+              </div>
+            </header>
+            <p id="gameover-subtitle" class="instructions-intro"></p>
+            <footer class="modal-footer passage-actions">
+              <button id="btn-gameover-menu" class="menu-btn menu-btn-compact" type="button">Main Menu</button>
+              <button id="btn-retry-level" class="menu-btn menu-btn-primary menu-btn-compact" type="button">Retry Dive</button>
+            </footer>
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -264,6 +282,7 @@
   <script src="js/player.js"></script>
   <script src="js/mirrors.js"></script>
   <script src="js/sealanes.js"></script>
+  <script src="js/shoals.js"></script>
   <script src="js/sextant.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/main.js"></script>

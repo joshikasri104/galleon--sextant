@@ -28,6 +28,8 @@
       btnPassageMenu: document.getElementById("btn-passage-menu"),
       btnReplayLevel: document.getElementById("btn-replay-level"),
       btnNextLevel: document.getElementById("btn-next-level"),
+      btnGameoverMenu: document.getElementById("btn-gameover-menu"),
+      btnRetryLevel: document.getElementById("btn-retry-level"),
 
       panelLevels: document.getElementById("panel-levels"),
       panelInstructions: document.getElementById("panel-instructions"),
@@ -209,6 +211,9 @@
     if (GS.sealanes) {
       GS.sealanes.reset();
     }
+    if (GS.shoals) {
+      GS.shoals.reset();
+    }
     syncModeUI();
   }
 
@@ -218,6 +223,9 @@
     state.menu.activePanel = null;
     if (GS.sealanes && GS.sealanes.hidePassageBanner) {
       GS.sealanes.hidePassageBanner();
+    }
+    if (GS.shoals && GS.shoals.hideGameOverBanner) {
+      GS.shoals.hideGameOverBanner();
     }
     syncModeUI();
   }
@@ -287,6 +295,14 @@
         }
         startSelectedGame();
       });
+    }
+
+    if (els.btnGameoverMenu) {
+      els.btnGameoverMenu.addEventListener("click", returnToMenu);
+    }
+
+    if (els.btnRetryLevel) {
+      els.btnRetryLevel.addEventListener("click", startSelectedGame);
     }
 
     // Close panel buttons
