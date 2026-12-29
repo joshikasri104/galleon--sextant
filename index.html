@@ -219,10 +219,11 @@
           </div>
         </div>
 
-        <!-- Playing HUD Shell (placeholder until gameplay phases) -->
+        <!-- Playing HUD Shell -->
         <div id="playing-hud" class="playing-hud" hidden>
           <div class="hud-left">
             <span id="hud-level-badge" class="depth-pill">Level 1 &bull; Sunlit Reef</span>
+            <span id="hud-depth-badge" class="depth-pill hud-depth">Depth: 16 m</span>
             <span id="hud-score-badge" class="depth-pill">Score: 0</span>
           </div>
           <div class="hud-right">
@@ -230,6 +231,9 @@
               &larr; Main Menu
             </button>
           </div>
+        </div>
+        <div id="playing-hint" class="playing-hint" hidden>
+          WASD / Arrows or Hold Click to Swim &bull; Aim with Mouse &bull; Space / Shift Boost
         </div>
       </div>
     </div>
@@ -239,6 +243,7 @@
   <script src="js/state.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/underwater.js"></script>
+  <script src="js/player.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/main.js"></script>
 </body>

@@ -59,7 +59,18 @@
   }
 
   function bindInputListeners() {
+    const gameKeys = new Set([
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "Space",
+    ]);
+
     window.addEventListener("keydown", (event) => {
+      if (state.mode === "playing" && gameKeys.has(event.code)) {
+        event.preventDefault();
+      }
       state.input.keys[event.code] = true;
     });
 
@@ -107,46 +118,12 @@
       GS.underwater.update(dt);
     }
 
-    // Phase 3+ gameplay simulation hooks in here when state.mode === "playing"
-  }
-
-  function renderPlayingPlaceholder() {
-    const { width, height } = CONFIG.canvas;
-    const lvl = GS.getSelectedLevel();
-
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    // Subtle brass sighting banner positioned in the clear upper water column
-    const bannerY = 128;
-    ctx.strokeStyle = "rgba(224, 190, 102, 0.25)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(width / 2 - 210, bannerY + 42);
-    ctx.lineTo(width / 2 + 210, bannerY + 42);
-    ctx.stroke();
-
-    ctx.fillStyle = CONFIG.palette.brass;
-    ctx.font = '600 32px "Palatino Linotype", Georgia, serif';
-    ctx.fillText(`Level ${lvl.id}: ${lvl.name}`, width / 2, bannerY - 12);
-
-    ctx.fillStyle = CONFIG.palette.textPrimary;
-    ctx.font = "500 16px system-ui, sans-serif";
-    ctx.fillText(
-      `Depth ${lvl.depth} • ${lvl.difficulty} Dive Initialized`,
-      width / 2,
-      bannerY + 20
-    );
-
-    ctx.fillStyle = CONFIG.palette.textMuted;
-    ctx.font = "400 13px system-ui, sans-serif";
-    ctx.fillText(
-      "Press Esc or Main Menu to return",
-      width / 2,
-      bannerY + 60
-    );
-    ctx.restore();
+    if (GS.player && state.mode === "playing") {
+      GS.player.update(dt);
+      if (GS.menu && GS.menu.updateDepthUI) {
+        GS.menu.updateDepthUI(GS.player.getCurrentDepthMeters());
+      }
+    }
   }
 
   function render() {
@@ -157,8 +134,8 @@
       ctx.fillRect(0, 0, CONFIG.canvas.width, CONFIG.canvas.height);
     }
 
-    if (state.mode === "playing") {
-      renderPlayingPlaceholder();
+    if (GS.player && state.mode === "playing") {
+      GS.player.render(ctx);
     }
   }
 

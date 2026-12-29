@@ -9,10 +9,13 @@
 
   function cacheElements() {
     els = {
+      gameFrame: document.getElementById("game-frame"),
       mainMenu: document.getElementById("main-menu"),
       playingHud: document.getElementById("playing-hud"),
+      playingHint: document.getElementById("playing-hint"),
       selectedLevelPill: document.getElementById("selected-level-pill"),
       hudLevelBadge: document.getElementById("hud-level-badge"),
+      hudDepthBadge: document.getElementById("hud-depth-badge"),
       hudScoreBadge: document.getElementById("hud-score-badge"),
 
       btnStartGame: document.getElementById("btn-start-game"),
@@ -148,10 +151,22 @@
     }
   }
 
+  function updateDepthUI(depthMeters) {
+    if (els.hudDepthBadge) {
+      els.hudDepthBadge.textContent = `Depth: ${depthMeters} m`;
+    }
+  }
+
   function syncModeUI() {
     const isMenu = state.mode === "menu";
+    if (els.gameFrame) {
+      els.gameFrame.classList.toggle("is-playing", !isMenu);
+    }
     if (els.playingHud) {
       els.playingHud.hidden = isMenu;
+    }
+    if (els.playingHint) {
+      els.playingHint.hidden = isMenu;
     }
     if (els.mainMenu) {
       els.mainMenu.classList.toggle("is-hidden", !isMenu || state.menu.activePanel !== null);
@@ -160,6 +175,9 @@
       setActivePanel(null);
     }
     updateLevelUI();
+    if (!isMenu && GS.player) {
+      updateDepthUI(GS.player.getCurrentDepthMeters());
+    }
   }
 
   function selectLevel(levelId) {
@@ -176,6 +194,9 @@
     state.score = 0;
     state.mode = "playing";
     state.menu.activePanel = null;
+    if (GS.player) {
+      GS.player.reset();
+    }
     syncModeUI();
   }
 
@@ -327,6 +348,7 @@
     setActivePanel,
     syncModeUI,
     updateLevelUI,
+    updateDepthUI,
     updateAudioUI,
     startSelectedGame,
     returnToMenu,

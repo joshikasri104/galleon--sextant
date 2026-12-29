@@ -179,6 +179,40 @@
 
   const parallax = { x: 0, y: 0 };
 
+  // Single source of truth for galleon placement & solid collision boxes
+  const GALLEON_TRANSFORM = Object.freeze({
+    x: WIDTH * 0.5,
+    y: 520,
+    angle: -0.045,
+  });
+
+  // Oriented rectangles in galleon local space (matches drawSunkenGalleon 1:1)
+  const GALLEON_COLLIDERS = Object.freeze([
+    { name: "hull", x: -214, y: -24, w: 454, h: 120 },
+    { name: "main-deck", x: -158, y: -36, w: 270, h: 14 },
+    { name: "forecastle", x: -246, y: -68, w: 80, h: 46 },
+    { name: "quarterdeck", x: 112, y: -90, w: 140, h: 68 },
+    { name: "deck-crate", x: -124, y: -56, w: 26, h: 20 },
+  ]);
+
+  function getWorldParallax(factor) {
+    return state.mode === "playing" ? 0 : parallax.x * factor;
+  }
+
+  function getWorldParallaxY(factor) {
+    return state.mode === "playing" ? 0 : parallax.y * factor;
+  }
+
+  // Approximate cubic bezier seabed surface height matching drawNearSeafloor
+  function getSeafloorY(x) {
+    const clampedX = Math.max(0, Math.min(WIDTH, x));
+    const u = clampedX / WIDTH;
+    // Matches contour flowing gently across HEIGHT - 110 .. HEIGHT - 90
+    const ridge1 = Math.sin(u * Math.PI * 2.1 + 0.35) * 14;
+    const ridge2 = Math.cos(u * Math.PI * 4.2 - 0.5) * 5;
+    return HEIGHT - 102 - ridge1 + ridge2;
+  }
+
   function update(dt) {
     const targetPx = (state.input.pointer.x / WIDTH - 0.5) * 2;
     const targetPy = (state.input.pointer.y / HEIGHT - 0.5) * 2;
@@ -632,13 +666,13 @@
 
   function drawSunkenGalleon(ctx, t) {
     const isPlaying = state.mode === "playing";
-    const px = parallax.x * -7;
-    const py = parallax.y * -3;
+    const px = getWorldParallax(-7);
+    const py = getWorldParallaxY(-3);
 
     ctx.save();
     // Centered grand sunken galleon resting gently across the seabed
-    ctx.translate(WIDTH * 0.5 + px, 520 + py);
-    ctx.rotate(-0.045);
+    ctx.translate(GALLEON_TRANSFORM.x + px, GALLEON_TRANSFORM.y + py);
+    ctx.rotate(GALLEON_TRANSFORM.angle);
 
     const woodBody = isPlaying ? "#3c2a1d" : "#2f2118";
     const woodDeck = isPlaying ? "#60442d" : "#4a3524";
@@ -997,8 +1031,8 @@
   }
 
   function drawNavigationProps(ctx, t) {
-    const px = parallax.x * -10;
-    const py = parallax.y * -4;
+    const px = getWorldParallax(-10);
+    const py = getWorldParallaxY(-4);
 
     ctx.save();
 
@@ -1112,47 +1146,47 @@
   }
 
   function drawNearSeafloor(ctx, t) {
-    const py = parallax.y * -4;
+    const px = getWorldParallax(-10);
+    const py = getWorldParallaxY(-4);
     ctx.save();
 
-    // Smooth undulating sandy seabed
-    const nearGrad = ctx.createLinearGradient(0, HEIGHT - 120, 0, HEIGHT);
+    // Smooth undulating sandy seabed matching getSeafloorY()
+    const nearGrad = ctx.createLinearGradient(0, HEIGHT - 125, 0, HEIGHT);
     nearGrad.addColorStop(0, "#0b2c3d");
     nearGrad.addColorStop(0.32, "#061d2b");
     nearGrad.addColorStop(1, "#020911");
     ctx.fillStyle = nearGrad;
     ctx.beginPath();
     ctx.moveTo(-40, HEIGHT);
-    ctx.lineTo(-40, HEIGHT - 96 + py);
-    ctx.bezierCurveTo(
-      WIDTH * 0.2,
-      HEIGHT - 126 + py,
-      WIDTH * 0.38,
-      HEIGHT - 86 + py,
-      WIDTH * 0.62,
-      HEIGHT - 104 + py
-    );
-    ctx.bezierCurveTo(
-      WIDTH * 0.82,
-      HEIGHT - 118 + py,
-      WIDTH * 0.92,
-      HEIGHT - 84 + py,
-      WIDTH + 40,
-      HEIGHT - 96 + py
-    );
+    ctx.lineTo(-40, getSeafloorY(0) + py);
+    for (let x = 0; x <= WIDTH; x += 24) {
+      ctx.lineTo(x, getSeafloorY(x) + py);
+    }
+    ctx.lineTo(WIDTH + 40, getSeafloorY(WIDTH) + py);
     ctx.lineTo(WIDTH + 40, HEIGHT);
     ctx.closePath();
     ctx.fill();
+
+    // Subtle sunlit sandy ridge rim
+    ctx.strokeStyle = "rgba(128, 214, 228, 0.16)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= WIDTH; x += 24) {
+      const sy = getSeafloorY(x) + py;
+      if (x === 0) ctx.moveTo(x, sy);
+      else ctx.lineTo(x, sy);
+    }
+    ctx.stroke();
 
     // Dancing caustic light ribbons along the seabed crest
     ctx.save();
     for (let i = 0; i < caustics.length; i += 1) {
       const c = caustics[i];
-      const cx = c.x + Math.sin(t * c.speed + c.phase) * 26 + parallax.x * -8;
+      const cx = c.x + Math.sin(t * c.speed + c.phase) * 26 + px * 0.8;
       const alpha = 0.05 + 0.045 * Math.sin(t * c.speed * 1.4 + c.phase);
       ctx.fillStyle = `rgba(140, 232, 246, ${alpha})`;
       ctx.beginPath();
-      ctx.ellipse(cx, HEIGHT - 76 + py, c.width * 0.5, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, getSeafloorY(cx) + 22 + py, c.width * 0.5, 5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -1162,13 +1196,13 @@
       const r = rocks[i];
       ctx.fillStyle = r.shade;
       ctx.beginPath();
-      ctx.ellipse(r.x + parallax.x * -10, r.y + py, r.rx, r.ry, 0, Math.PI, Math.PI * 2);
+      ctx.ellipse(r.x + px, r.y + py, r.rx, r.ry, 0, Math.PI, Math.PI * 2);
       ctx.fill();
       // Soft top sheen
       ctx.fillStyle = "rgba(116, 198, 214, 0.1)";
       ctx.beginPath();
       ctx.ellipse(
-        r.x - r.rx * 0.14 + parallax.x * -10,
+        r.x - r.rx * 0.14 + px,
         r.y - r.ry * 0.6 + py,
         r.rx * 0.62,
         r.ry * 0.28,
@@ -1457,5 +1491,9 @@
   GS.underwater = {
     update,
     render,
+    GALLEON_TRANSFORM,
+    GALLEON_COLLIDERS,
+    ROCKS: rocks,
+    getSeafloorY,
   };
 })(window);

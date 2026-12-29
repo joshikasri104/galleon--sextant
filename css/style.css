@@ -687,6 +687,37 @@ kbd {
   gap: 10px;
 }
 
+.hud-depth {
+  color: var(--seafoam);
+  border-color: rgba(127, 224, 234, 0.36);
+  font-variant-numeric: tabular-nums;
+}
+
+#game-frame.is-playing #game-canvas {
+  cursor: none;
+}
+
+.playing-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 224, 234, 0.2);
+  background: rgba(3, 18, 30, 0.56);
+  backdrop-filter: blur(6px);
+  color: rgba(202, 232, 240, 0.8);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.playing-hint[hidden] {
+  display: none;
+}
+
 @media (max-width: 680px) {
   .level-grid,
   .controls-grid {
