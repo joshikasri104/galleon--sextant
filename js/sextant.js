@@ -234,6 +234,9 @@
 
       showFeedback(`BEARING LOCKED +${bonus}`, "#ffe28a", 2.0);
       pickNewTarget();
+      if (GS.gravity && GS.gravity.recordAction) {
+        GS.gravity.recordAction("sextant-lock");
+      }
     } else {
       const angleDiff = sextant.targetAngle - sextant.angle;
       const tiltErr = sextant.horizonTilt;

@@ -217,6 +217,9 @@
     if (GS.ballast) {
       GS.ballast.reset();
     }
+    if (GS.gravity) {
+      GS.gravity.reset();
+    }
     syncModeUI();
   }
 

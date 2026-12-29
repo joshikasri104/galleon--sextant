@@ -220,12 +220,29 @@
     parallax.x += (targetPx - parallax.x) * smooth;
     parallax.y += (targetPy - parallax.y) * smooth;
 
+    const g =
+      state.mode === "playing" && GS.gravity
+        ? GS.gravity.getVector()
+        : { gx: 0, gy: 1 };
+
     for (let i = 0; i < bubbles.length; i += 1) {
       const b = bubbles[i];
-      b.y -= b.speedY * dt;
+      // Ambient bubbles rise strictly opposite to active gravity direction
+      b.x -= g.gx * b.speedY * dt;
+      b.y -= g.gy * b.speedY * dt;
       if (b.y < -b.radius * 2) {
         b.y = HEIGHT + b.radius * 2;
         b.x = (b.x + 173 + i * 29) % WIDTH;
+      } else if (b.y > HEIGHT + b.radius * 2) {
+        b.y = -b.radius * 2;
+        b.x = (b.x + 173 + i * 29) % WIDTH;
+      }
+      if (b.x < -b.radius * 2) {
+        b.x = WIDTH + b.radius * 2;
+        b.y = (b.y + 137 + i * 19) % HEIGHT;
+      } else if (b.x > WIDTH + b.radius * 2) {
+        b.x = -b.radius * 2;
+        b.y = (b.y + 137 + i * 19) % HEIGHT;
       }
     }
 

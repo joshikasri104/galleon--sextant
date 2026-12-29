@@ -493,6 +493,9 @@
             GS.audio.playSelect();
           }
           addPopup(rec.x, rec.y - 26, `PRISM ${rec.label} +${pts}`, "#6ee7a8");
+          if (GS.gravity && GS.gravity.recordAction) {
+            GS.gravity.recordAction("prism-lock");
+          }
         }
       } else if (!rec.locked) {
         rec.charge = Math.max(0, rec.charge - dt * 1.4);
@@ -519,6 +522,9 @@
         GS.audio.playTestChime();
       }
       addPopup(WIDTH * 0.5, 118, `HORIZON ROUTE ALIGNED +${bonus}`, "#ffe28a");
+      if (GS.gravity && GS.gravity.recordAction) {
+        GS.gravity.recordAction("route-aligned");
+      }
     }
 
     if (mirrorSystem.celebrationTimer > 0) {

@@ -328,10 +328,14 @@
         trailBubbles.splice(i, 1);
         continue;
       }
+      const g = GS.gravity ? GS.gravity.getVector() : { gx: 0, gy: 1 };
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      b.vy -= 48 * dt; // buoyancy lift
+      // Exhaled bubbles rise strictly opposite to active gravity direction
+      b.vx -= g.gx * 52 * dt;
+      b.vy -= g.gy * 52 * dt;
       b.vx *= Math.max(0, 1 - dt * 1.8);
+      b.vy *= Math.max(0, 1 - dt * 0.4);
     }
 
     for (let i = bumpRipples.length - 1; i >= 0; i -= 1) {
@@ -419,15 +423,18 @@
       triggerBoost(inputX, inputY);
     }
 
-    // 6. Apply underwater thrust, subtle idle buoyancy, and water drag
+    // 6. Apply underwater thrust, active gravity vector, subtle buoyancy, and drag
+    const g = GS.gravity ? GS.gravity.getVector() : { gx: 0, gy: 1 };
+    const gAccel = GS.gravity ? GS.gravity.GRAVITY_ACCEL : 0;
     const inSafeLane = GS.sealanes && GS.sealanes.isPlayerInSafeLane();
     const laneMult = inSafeLane ? 1.35 : 1;
-    player.vx += inputX * PLAYER_CONFIG.accel * laneMult * dt;
-    player.vy += inputY * PLAYER_CONFIG.accel * laneMult * dt;
+    player.vx += (inputX * PLAYER_CONFIG.accel * laneMult + g.gx * gAccel) * dt;
+    player.vy += (inputY * PLAYER_CONFIG.accel * laneMult + g.gy * gAccel) * dt;
 
     if (Math.hypot(inputX, inputY) < 0.05 && player.boostTimer <= 0) {
       const bob = Math.sin(state.time.elapsed * PLAYER_CONFIG.buoyancyFreq);
-      player.vy += bob * PLAYER_CONFIG.buoyancyStrength * dt;
+      player.vx -= g.gx * bob * PLAYER_CONFIG.buoyancyStrength * dt;
+      player.vy -= g.gy * bob * PLAYER_CONFIG.buoyancyStrength * dt;
     }
 
     const damping = Math.exp(-PLAYER_CONFIG.drag * dt);
@@ -460,7 +467,8 @@
     player.speed = Math.hypot(player.vx, player.vy);
     player.swimPhase += dt * (2.6 + player.speed * 0.048);
 
-    // 9. Spawn exhaled bubbles from the brass helmet regulator
+    // 9. Spawn exhaled bubbles rising opposite to current gravity vector
+    const bg = GS.gravity ? GS.gravity.getVector() : { gx: 0, gy: 1 };
     bubbleSpawnAccum += dt * (player.boostTimer > 0 ? 18 : 2.6 + player.speed * 0.032);
     while (bubbleSpawnAccum >= 1) {
       bubbleSpawnAccum -= 1;
@@ -468,8 +476,8 @@
         player.x + player.facing * 6 + (Math.random() - 0.5) * 4,
         player.y - 12 + (Math.random() - 0.5) * 4,
         1.5 + Math.random() * 2.8,
-        -player.vx * 0.14 + (Math.random() - 0.5) * 16,
-        -24 - Math.random() * 28,
+        -player.vx * 0.14 - bg.gx * 26 + (Math.random() - 0.5) * 14,
+        -bg.gy * (24 + Math.random() * 26),
         0.6 + Math.random() * 0.65
       );
     }
