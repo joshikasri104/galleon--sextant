@@ -118,31 +118,33 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    // Subtle brass sighting reticle around center
+    // Subtle brass sighting banner positioned in the clear upper water column
+    const bannerY = 128;
     ctx.strokeStyle = "rgba(224, 190, 102, 0.25)";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(width / 2, height / 2, 110, 0, Math.PI * 2);
+    ctx.moveTo(width / 2 - 210, bannerY + 42);
+    ctx.lineTo(width / 2 + 210, bannerY + 42);
     ctx.stroke();
 
     ctx.fillStyle = CONFIG.palette.brass;
-    ctx.font = '600 34px "Palatino Linotype", Georgia, serif';
-    ctx.fillText(`Level ${lvl.id}: ${lvl.name}`, width / 2, height / 2 - 18);
+    ctx.font = '600 32px "Palatino Linotype", Georgia, serif';
+    ctx.fillText(`Level ${lvl.id}: ${lvl.name}`, width / 2, bannerY - 12);
 
     ctx.fillStyle = CONFIG.palette.textPrimary;
-    ctx.font = "500 17px system-ui, sans-serif";
+    ctx.font = "500 16px system-ui, sans-serif";
     ctx.fillText(
       `Depth ${lvl.depth} • ${lvl.difficulty} Dive Initialized`,
       width / 2,
-      height / 2 + 22
+      bannerY + 20
     );
 
     ctx.fillStyle = CONFIG.palette.textMuted;
-    ctx.font = "400 14px system-ui, sans-serif";
+    ctx.font = "400 13px system-ui, sans-serif";
     ctx.fillText(
-      "Gameplay mechanics ready to plug in (Press Esc or Main Menu to return)",
+      "Press Esc or Main Menu to return",
       width / 2,
-      height / 2 + 52
+      bannerY + 60
     );
     ctx.restore();
   }
