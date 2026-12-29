@@ -200,6 +200,9 @@
     if (GS.sextant) {
       GS.sextant.reset();
     }
+    if (GS.mirrors) {
+      GS.mirrors.reset();
+    }
     syncModeUI();
   }
 

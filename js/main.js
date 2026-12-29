@@ -125,11 +125,21 @@
       }
     }
 
+    if (GS.mirrors && state.mode === "playing") {
+      GS.mirrors.update(dt);
+    }
+
     if (GS.sextant && state.mode === "playing") {
       GS.sextant.update(dt);
+    }
+
+    if (state.mode === "playing") {
       const frameEl = document.getElementById("game-frame");
       if (frameEl) {
-        frameEl.classList.toggle("is-sextant-hover", GS.sextant.isPointerCaptured());
+        const uiCaptured =
+          (GS.sextant && GS.sextant.isPointerCaptured()) ||
+          (GS.mirrors && GS.mirrors.isPointerCaptured());
+        frameEl.classList.toggle("is-sextant-hover", Boolean(uiCaptured));
       }
     }
   }
@@ -140,6 +150,10 @@
     } else {
       ctx.fillStyle = CONFIG.canvas.backgroundColor;
       ctx.fillRect(0, 0, CONFIG.canvas.width, CONFIG.canvas.height);
+    }
+
+    if (GS.mirrors && state.mode === "playing") {
+      GS.mirrors.render(ctx);
     }
 
     if (GS.player && state.mode === "playing") {
@@ -202,6 +216,9 @@
     }
     if (GS.sextant) {
       GS.sextant.init();
+    }
+    if (GS.mirrors) {
+      GS.mirrors.init();
     }
     start();
   }

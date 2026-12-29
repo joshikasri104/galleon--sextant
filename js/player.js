@@ -371,8 +371,10 @@
       inputY /= kbMag;
     }
 
-    // 3. Mouse-hold swim toward cursor (disabled while operating sextant panel)
-    const sextantBusy = GS.sextant && GS.sextant.isPointerCaptured();
+    // 3. Mouse-hold swim toward cursor (disabled while operating sextant or mirror)
+    const sextantBusy =
+      (GS.sextant && GS.sextant.isPointerCaptured()) ||
+      (GS.mirrors && GS.mirrors.isPointerCaptured());
     if (pointer.isDown && pointer.inside && !sextantBusy) {
       const mdx = pointer.x - player.x;
       const mdy = pointer.y - player.y;
@@ -629,7 +631,11 @@
 
   function drawAimReticle(ctx) {
     const pointer = state.input.pointer;
-    if (!pointer.inside || (GS.sextant && GS.sextant.isPointerCaptured())) {
+    if (
+      !pointer.inside ||
+      (GS.sextant && GS.sextant.isPointerCaptured()) ||
+      (GS.mirrors && GS.mirrors.isPointerCaptured())
+    ) {
       return;
     }
 
