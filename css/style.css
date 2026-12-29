@@ -697,19 +697,22 @@ kbd {
   cursor: none;
 }
 
+#game-frame.is-playing.is-sextant-hover #game-canvas {
+  cursor: pointer;
+}
+
 .playing-hint {
   position: absolute;
   bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 18px;
   padding: 5px 14px;
   border-radius: 999px;
   border: 1px solid rgba(127, 224, 234, 0.2);
-  background: rgba(3, 18, 30, 0.56);
+  background: rgba(3, 18, 30, 0.62);
   backdrop-filter: blur(6px);
-  color: rgba(202, 232, 240, 0.8);
+  color: rgba(202, 232, 240, 0.84);
   font-size: 0.72rem;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   pointer-events: none;
 }

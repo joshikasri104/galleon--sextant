@@ -124,6 +124,14 @@
         GS.menu.updateDepthUI(GS.player.getCurrentDepthMeters());
       }
     }
+
+    if (GS.sextant && state.mode === "playing") {
+      GS.sextant.update(dt);
+      const frameEl = document.getElementById("game-frame");
+      if (frameEl) {
+        frameEl.classList.toggle("is-sextant-hover", GS.sextant.isPointerCaptured());
+      }
+    }
   }
 
   function render() {
@@ -136,6 +144,10 @@
 
     if (GS.player && state.mode === "playing") {
       GS.player.render(ctx);
+    }
+
+    if (GS.sextant && state.mode === "playing") {
+      GS.sextant.render(ctx);
     }
   }
 
@@ -187,6 +199,9 @@
     bindInputListeners();
     if (GS.menu) {
       GS.menu.init();
+    }
+    if (GS.sextant) {
+      GS.sextant.init();
     }
     start();
   }

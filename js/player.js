@@ -371,8 +371,9 @@
       inputY /= kbMag;
     }
 
-    // 3. Mouse-hold swim toward cursor (hybrid seamless with keyboard)
-    if (pointer.isDown && pointer.inside) {
+    // 3. Mouse-hold swim toward cursor (disabled while operating sextant panel)
+    const sextantBusy = GS.sextant && GS.sextant.isPointerCaptured();
+    if (pointer.isDown && pointer.inside && !sextantBusy) {
       const mdx = pointer.x - player.x;
       const mdy = pointer.y - player.y;
       const dist = Math.hypot(mdx, mdy);
@@ -391,7 +392,7 @@
     // 4. Smooth aim angle toward pointer cursor (fallback to movement vector)
     const adx = pointer.x - player.x;
     const ady = pointer.y - player.y;
-    if (pointer.inside && Math.hypot(adx, ady) > 8) {
+    if (pointer.inside && !sextantBusy && Math.hypot(adx, ady) > 8) {
       player.aimAngle = Math.atan2(ady, adx);
     } else if (Math.hypot(player.vx, player.vy) > 12) {
       player.aimAngle = Math.atan2(player.vy, player.vx);
@@ -628,7 +629,7 @@
 
   function drawAimReticle(ctx) {
     const pointer = state.input.pointer;
-    if (!pointer.inside) {
+    if (!pointer.inside || (GS.sextant && GS.sextant.isPointerCaptured())) {
       return;
     }
 

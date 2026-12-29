@@ -197,6 +197,9 @@
     if (GS.player) {
       GS.player.reset();
     }
+    if (GS.sextant) {
+      GS.sextant.reset();
+    }
     syncModeUI();
   }
 
@@ -328,6 +331,8 @@
       if (state.menu.activePanel !== null) {
         GS.audio.playClick();
         setActivePanel(null);
+      } else if (state.mode === "playing" && GS.sextant && GS.sextant.state.expanded) {
+        GS.sextant.toggleExpanded();
       } else if (state.mode === "playing") {
         returnToMenu();
       }
