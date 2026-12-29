@@ -42,10 +42,14 @@
   }
 
   function updateHUD() {
+    if (GS.hud && GS.hud.sync) {
+      GS.hud.sync(false);
+      return;
+    }
     const el = document.getElementById("hud-gravity-badge");
     if (!el) return;
     const d = getCurrentDirection();
-    el.textContent = `Gravity: ${d.arrow} ${d.label} (${gravityState.actionsSinceShift}/${ACTIONS_PER_SHIFT})`;
+    el.textContent = `Gravity: ${d.arrow} ${d.label}`;
     el.classList.toggle("is-shifted", gravityState.dirIndex !== 0);
   }
 
@@ -175,9 +179,9 @@
       ctx.restore();
     }
 
-    // 3. Compact rotating brass gravity compass dial (top-left below HUD bar)
+    // 3. Compact rotating brass gravity compass dial (top-left below two-row HUD bar)
     const cx = 44;
-    const cy = 96;
+    const cy = 122;
     ctx.save();
     ctx.translate(cx, cy);
 
@@ -264,11 +268,11 @@
       ctx.strokeStyle = "#7fe0ea";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.roundRect(w / 2 - 178, 74, 356, 32, 999);
+      ctx.roundRect(w / 2 - 178, 94, 356, 32, 999);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#fff1bc";
-      ctx.fillText(gravityState.shiftBannerText, w / 2, 95);
+      ctx.fillText(gravityState.shiftBannerText, w / 2, 115);
       ctx.restore();
     }
   }

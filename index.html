@@ -221,17 +221,35 @@
 
         <!-- Playing HUD Shell -->
         <div id="playing-hud" class="playing-hud" hidden>
-          <div class="hud-left">
-            <span id="hud-level-badge" class="depth-pill">Level 1 &bull; Sunlit Reef</span>
-            <span id="hud-depth-badge" class="depth-pill hud-depth">Depth: 16 m</span>
-            <span id="hud-hull-badge" class="depth-pill hud-hull">Hull: &hearts;&hearts;&hearts;</span>
-            <span id="hud-gravity-badge" class="depth-pill hud-gravity">Gravity: &darr; DOWN (0/5)</span>
-            <span id="hud-score-badge" class="depth-pill">Score: 0</span>
+          <div class="hud-row hud-row-top">
+            <div class="hud-group">
+              <span id="hud-level-badge" class="depth-pill hud-accent-brass">L1 &bull; Sunlit Reef</span>
+              <span id="hud-score-badge" class="depth-pill hud-num">Score: 0</span>
+              <span id="hud-timer-badge" class="depth-pill hud-num">00:00</span>
+              <span id="hud-depth-badge" class="depth-pill hud-depth">Depth: 16 m</span>
+              <span id="hud-hull-badge" class="depth-pill hud-hull">Hull: &hearts;&hearts;&hearts;</span>
+            </div>
+            <div class="hud-right">
+              <button id="btn-return-menu" class="menu-btn menu-btn-compact" type="button">
+                &larr; Menu
+              </button>
+            </div>
           </div>
-          <div class="hud-right">
-            <button id="btn-return-menu" class="menu-btn menu-btn-compact" type="button">
-              &larr; Main Menu
-            </button>
+
+          <div class="hud-row hud-row-status">
+            <span id="hud-mirrors-badge" class="depth-pill hud-chip">Mirrors: 0/1</span>
+            <span id="hud-actions-badge" class="depth-pill hud-chip">
+              <span class="hud-chip-label">Actions</span>
+              <span id="hud-action-pips" class="action-pips" aria-hidden="true">
+                <i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i>
+              </span>
+              <span id="hud-action-text" class="hud-num">0/5</span>
+            </span>
+            <span id="hud-gravity-badge" class="depth-pill hud-gravity">Gravity: &darr; DOWN</span>
+            <span id="hud-nav-status" class="depth-pill hud-nav-status status-locked">
+              <i class="status-dot" aria-hidden="true"></i>
+              <span id="hud-nav-text">Align Mirrors</span>
+            </span>
           </div>
         </div>
         <div id="playing-hint" class="playing-hint" hidden>
@@ -288,6 +306,7 @@
   <script src="js/shoals.js"></script>
   <script src="js/ballast.js"></script>
   <script src="js/sextant.js"></script>
+  <script src="js/hud.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/main.js"></script>
 </body>

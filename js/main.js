@@ -155,6 +155,10 @@
       GS.physics.update(dt);
     }
 
+    if (GS.hud && state.mode === "playing") {
+      GS.hud.update(dt);
+    }
+
     if (state.mode === "playing") {
       const frameEl = document.getElementById("game-frame");
       if (frameEl) {
@@ -273,6 +277,9 @@
     }
     if (GS.gravity) {
       GS.gravity.init();
+    }
+    if (GS.hud) {
+      GS.hud.init();
     }
     start();
   }

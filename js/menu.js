@@ -88,10 +88,13 @@
       els.selectedLevelPill.textContent = `Level ${selected.id} • ${selected.name} (${selected.depth})`;
     }
     if (els.hudLevelBadge) {
-      els.hudLevelBadge.textContent = `Level ${selected.id} • ${selected.name}`;
+      els.hudLevelBadge.textContent = `L${selected.id} • ${selected.name}`;
     }
     if (els.hudScoreBadge) {
       els.hudScoreBadge.textContent = `Score: ${state.score}`;
+    }
+    if (GS.hud && GS.hud.sync) {
+      GS.hud.sync(true);
     }
 
     if (els.levelGrid) {
@@ -222,6 +225,9 @@
     }
     if (GS.physics) {
       GS.physics.reset();
+    }
+    if (GS.hud) {
+      GS.hud.reset();
     }
     syncModeUI();
   }
