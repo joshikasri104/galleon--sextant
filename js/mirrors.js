@@ -277,6 +277,18 @@
         }
       }
 
+      // Test shifting cannon ballast obstacle occlusion
+      if (GS.ballast && GS.ballast.intersectRay) {
+        const balHit = GS.ballast.intersectRay(ox, oy, dx, dy);
+        if (balHit && balHit.t < bestT) {
+          bestT = balHit.t;
+          hitType = "ballast";
+          hitX = balHit.x;
+          hitY = balHit.y;
+          GS.ballast.state.blockingBeam = true;
+        }
+      }
+
       // Test lower galleon hull occlusion
       const hullHit = intersectRayGalleonHull(ox, oy, dx, dy);
       if (hullHit && hullHit.t < bestT) {
@@ -313,7 +325,7 @@
         oy = hitY;
         lastMirrorIdx = hitIdx;
       } else {
-        if (hitType === "hull") {
+        if (hitType === "hull" || hitType === "ballast") {
           mirrorSystem.hitPoints.push({ x: hitX, y: hitY, kind: "hull" });
         }
         break;

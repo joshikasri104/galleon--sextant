@@ -131,6 +131,10 @@
       GS.shoals.update(dt);
     }
 
+    if (GS.ballast && state.mode === "playing") {
+      GS.ballast.update(dt);
+    }
+
     if (GS.mirrors && state.mode === "playing") {
       GS.mirrors.update(dt);
     }
@@ -168,6 +172,10 @@
 
     if (GS.shoals && state.mode === "playing") {
       GS.shoals.render(ctx);
+    }
+
+    if (GS.ballast && state.mode === "playing") {
+      GS.ballast.render(ctx);
     }
 
     if (GS.mirrors && state.mode === "playing") {
@@ -243,6 +251,9 @@
     }
     if (GS.shoals) {
       GS.shoals.init();
+    }
+    if (GS.ballast) {
+      GS.ballast.init();
     }
     start();
   }

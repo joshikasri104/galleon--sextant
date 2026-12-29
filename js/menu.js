@@ -214,6 +214,9 @@
     if (GS.shoals) {
       GS.shoals.reset();
     }
+    if (GS.ballast) {
+      GS.ballast.reset();
+    }
     syncModeUI();
   }
 

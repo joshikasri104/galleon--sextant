@@ -394,10 +394,14 @@
       sextant.ballastTrim = clamp(sextant.ballastTrim + ballastRate * dt, 0, 100);
     }
 
-    // Dynamic ocean current oscillation affecting the hanging rigger-ballast plumb-bob
+    // Dynamic ocean current + shifting deck cannon ballast affecting the plumb-bob
+    const deckShift = GS.ballast && GS.ballast.getDeckTiltBias
+      ? GS.ballast.getDeckTiltBias() * 4.5
+      : 0;
     const swayWave =
       Math.sin(t * tuning.currentSpeed) * tuning.currentAmp * 0.45 +
-      Math.sin(t * tuning.currentSpeed * 2.1 + 1.4) * tuning.currentAmp * 0.16;
+      Math.sin(t * tuning.currentSpeed * 2.1 + 1.4) * tuning.currentAmp * 0.16 +
+      deckShift;
 
     const idealTrim = clamp(sextant.currentBias + swayWave, 8, 92);
     // Effective horizon tilt error in degrees (0 when ballast counterbalances current)
