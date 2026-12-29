@@ -103,54 +103,61 @@
       state.time.fps = Math.round(1 / dt);
     }
 
-    // Phase 2+ game update logic plugs in here
+    if (GS.underwater) {
+      GS.underwater.update(dt);
+    }
+
+    // Phase 3+ gameplay simulation hooks in here when state.mode === "playing"
+  }
+
+  function renderPlayingPlaceholder() {
+    const { width, height } = CONFIG.canvas;
+    const lvl = GS.getSelectedLevel();
+
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Subtle brass sighting reticle around center
+    ctx.strokeStyle = "rgba(224, 190, 102, 0.25)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(width / 2, height / 2, 110, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = CONFIG.palette.brass;
+    ctx.font = '600 34px "Palatino Linotype", Georgia, serif';
+    ctx.fillText(`Level ${lvl.id}: ${lvl.name}`, width / 2, height / 2 - 18);
+
+    ctx.fillStyle = CONFIG.palette.textPrimary;
+    ctx.font = "500 17px system-ui, sans-serif";
+    ctx.fillText(
+      `Depth ${lvl.depth} • ${lvl.difficulty} Dive Initialized`,
+      width / 2,
+      height / 2 + 22
+    );
+
+    ctx.fillStyle = CONFIG.palette.textMuted;
+    ctx.font = "400 14px system-ui, sans-serif";
+    ctx.fillText(
+      "Gameplay mechanics ready to plug in (Press Esc or Main Menu to return)",
+      width / 2,
+      height / 2 + 52
+    );
+    ctx.restore();
   }
 
   function render() {
-    const { width, height } = CONFIG.canvas;
-    const { skyTop, skyBottom, brass, brassSoft, textPrimary, textMuted } =
-      CONFIG.palette;
+    if (GS.underwater) {
+      GS.underwater.render(ctx);
+    } else {
+      ctx.fillStyle = CONFIG.canvas.backgroundColor;
+      ctx.fillRect(0, 0, CONFIG.canvas.width, CONFIG.canvas.height);
+    }
 
-    // Background gradient
-    const bg = ctx.createLinearGradient(0, 0, 0, height);
-    bg.addColorStop(0, skyTop);
-    bg.addColorStop(1, skyBottom);
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, width, height);
-
-    // Subtle calibration grid to confirm logical canvas coordinates
-    ctx.strokeStyle = brassSoft;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(width / 2, height / 2, 180, 0, Math.PI * 2);
-    ctx.moveTo(width / 2 - 220, height / 2);
-    ctx.lineTo(width / 2 + 220, height / 2);
-    ctx.moveTo(width / 2, height / 2 - 220);
-    ctx.lineTo(width / 2, height / 2 + 220);
-    ctx.stroke();
-
-    // Title plaque
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = brass;
-    ctx.font = "600 44px Georgia, serif";
-    ctx.fillText(CONFIG.title, width / 2, height / 2 - 18);
-
-    ctx.fillStyle = textPrimary;
-    ctx.font = "500 18px system-ui, sans-serif";
-    ctx.fillText(
-      `Canvas Ready — ${width}×${height} | Mode: ${state.mode}`,
-      width / 2,
-      height / 2 + 28
-    );
-
-    ctx.fillStyle = textMuted;
-    ctx.font = "400 14px system-ui, sans-serif";
-    ctx.fillText(
-      `v${CONFIG.version} • Phase 1 Project Setup`,
-      width / 2,
-      height / 2 + 56
-    );
+    if (state.mode === "playing") {
+      renderPlayingPlaceholder();
+    }
   }
 
   function loop(timestamp) {
@@ -199,6 +206,9 @@
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
     bindInputListeners();
+    if (GS.menu) {
+      GS.menu.init();
+    }
     start();
   }
 

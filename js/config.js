@@ -3,13 +3,14 @@
 
   const GAME_CONFIG = Object.freeze({
     title: "Galleon Sextant",
-    version: "0.1.0",
+    subtitle: "Deep-Sea Navigation & Salvage",
+    version: "0.2.0",
 
     // Logical canvas resolution (aspect ratio preserved during responsive scaling)
     canvas: Object.freeze({
       width: 1280,
       height: 720,
-      backgroundColor: "#091926",
+      backgroundColor: "#04121f",
     }),
 
     // Timing safeguards
@@ -18,15 +19,72 @@
       targetFps: 60,
     }),
 
-    // Shared palette ready for future phases
+    // Underwater brass & ocean palette
     palette: Object.freeze({
-      skyTop: "#0a1c2e",
-      skyBottom: "#143852",
-      brass: "#d4af37",
-      brassSoft: "rgba(212, 175, 55, 0.25)",
-      textPrimary: "#eef4f8",
-      textMuted: "#9eb4c4",
+      surfaceGlow: "#1d6f8a",
+      skyTop: "#0b3a53",
+      skyMid: "#062134",
+      skyBottom: "#030e19",
+      seafloorFar: "#051a2a",
+      seafloorNear: "#020b14",
+      rayColor: "rgba(130, 224, 242, 0.07)",
+      bubbleStroke: "rgba(186, 238, 250, 0.55)",
+      bubbleFill: "rgba(145, 222, 240, 0.12)",
+      brass: "#e0be66",
+      brassDeep: "#a67c2e",
+      brassSoft: "rgba(224, 190, 102, 0.24)",
+      seafoam: "#7fe0ea",
+      textPrimary: "#eef6f9",
+      textMuted: "#98bac9",
     }),
+
+    // Default audio settings
+    audio: Object.freeze({
+      storageKey: "galleon_sextant_audio_v1",
+      muted: false,
+      musicVolume: 0.4,
+      sfxVolume: 0.7,
+    }),
+
+    // Level selection metadata
+    levels: Object.freeze([
+      Object.freeze({
+        id: 1,
+        name: "Sunlit Reef",
+        depth: "25 m",
+        difficulty: "Easy",
+        description: "Calm turquoise shallows scattered with drifting charts and brass astrolabe shards.",
+        accent: "#4dd0e1",
+        waterTint: Object.freeze({ top: "#0f4c64", mid: "#07283d", bottom: "#03121e" }),
+      }),
+      Object.freeze({
+        id: 2,
+        name: "Kelp Cathedral",
+        depth: "80 m",
+        difficulty: "Medium",
+        description: "Towering kelp currents hide sunken ship bells and shifting tide lanes.",
+        accent: "#52d1a0",
+        waterTint: Object.freeze({ top: "#0b414c", mid: "#05222c", bottom: "#020e16" }),
+      }),
+      Object.freeze({
+        id: 3,
+        name: "Sunken Armada",
+        depth: "160 m",
+        difficulty: "Hard",
+        description: "Navigate fractured galleon hulls where dim light filters through drifting silt.",
+        accent: "#f0b85a",
+        waterTint: Object.freeze({ top: "#0a2e47", mid: "#05192a", bottom: "#020a14" }),
+      }),
+      Object.freeze({
+        id: 4,
+        name: "Abyssal Trench",
+        depth: "320 m",
+        difficulty: "Expert",
+        description: "Chart bioluminescent depths and recover the lost royal sextant.",
+        accent: "#8fa8ff",
+        waterTint: Object.freeze({ top: "#071c36", mid: "#030f21", bottom: "#010610" }),
+      }),
+    ]),
   });
 
   global.GalleonSextant = global.GalleonSextant || {};

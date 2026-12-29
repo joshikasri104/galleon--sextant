@@ -4,10 +4,17 @@
   const GS = (global.GalleonSextant = global.GalleonSextant || {});
 
   function createInitialState() {
+    const audioDefaults = GS.CONFIG.audio;
+
     return {
-      // High-level game lifecycle: "ready" | "playing" | "paused" | "gameover"
-      mode: "ready",
+      // High-level game lifecycle: "menu" | "playing" | "paused" | "gameover"
+      mode: "menu",
       isRunning: false,
+
+      // UI overlay state
+      menu: {
+        activePanel: null, // null | "levels" | "instructions" | "sound"
+      },
 
       // Timing metrics
       time: {
@@ -37,6 +44,13 @@
         },
       },
 
+      // Sound preferences
+      audio: {
+        muted: audioDefaults.muted,
+        musicVolume: audioDefaults.musicVolume,
+        sfxVolume: audioDefaults.sfxVolume,
+      },
+
       // Gameplay variables (ready to extend in subsequent phases)
       score: 0,
       bestScore: 0,
@@ -47,20 +61,30 @@
 
   const gameState = createInitialState();
 
+  function getSelectedLevel() {
+    const levels = GS.CONFIG.levels;
+    return levels.find((lvl) => lvl.id === gameState.level) || levels[0];
+  }
+
   function resetGameState() {
-    const fresh = createInitialState();
     const currentBest = Math.max(gameState.bestScore, gameState.score);
+    const currentLevel = gameState.level;
+    const currentAudio = { ...gameState.audio };
+    const fresh = createInitialState();
 
     gameState.mode = fresh.mode;
     gameState.isRunning = fresh.isRunning;
+    gameState.menu = fresh.menu;
     gameState.time = fresh.time;
     gameState.score = 0;
     gameState.bestScore = currentBest;
-    gameState.level = 1;
+    gameState.level = currentLevel;
+    gameState.audio = currentAudio;
     gameState.entities = {};
   }
 
   GS.state = gameState;
+  GS.getSelectedLevel = getSelectedLevel;
   GS.createInitialState = createInitialState;
   GS.resetGameState = resetGameState;
 })(window);

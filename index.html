@@ -8,12 +8,238 @@
 </head>
 <body>
   <main id="game-root">
-    <canvas id="game-canvas" aria-label="Galleon Sextant game canvas"></canvas>
-    <div id="hud-overlay" aria-hidden="true"></div>
+    <div id="game-frame">
+      <canvas id="game-canvas" aria-label="Galleon Sextant game canvas"></canvas>
+
+      <div id="hud-overlay">
+        <!-- Quick Sound Toggle (always accessible) -->
+        <button
+          id="btn-quick-mute"
+          class="icon-pill"
+          type="button"
+          aria-label="Toggle sound"
+          aria-pressed="false"
+          title="Toggle Sound"
+        >
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <!-- Main Menu Overlay -->
+        <section id="main-menu" class="menu-screen" aria-label="Main Menu">
+          <div class="title-block">
+            <div class="sextant-emblem" aria-hidden="true">
+              <svg viewBox="0 0 120 84" width="112" height="78" fill="none">
+                <defs>
+                  <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f7df94" />
+                    <stop offset="50%" stop-color="#d4ad4d" />
+                    <stop offset="100%" stop-color="#8c6320" />
+                  </linearGradient>
+                </defs>
+                <!-- Outer sextant arc -->
+                <path d="M22 52 A46 46 0 0 0 98 52" stroke="url(#brassGrad)" stroke-width="5" stroke-linecap="round" />
+                <path d="M28 48 A40 40 0 0 0 92 48" stroke="rgba(247,223,148,0.45)" stroke-width="1.5" stroke-dasharray="3 3" />
+                <!-- Frame arms from pivot -->
+                <path d="M60 14 L25 51" stroke="url(#brassGrad)" stroke-width="4" stroke-linecap="round" />
+                <path d="M60 14 L95 51" stroke="url(#brassGrad)" stroke-width="4" stroke-linecap="round" />
+                <!-- Index arm & sighting scope -->
+                <path d="M60 14 L73 66" stroke="url(#brassGrad)" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M36 33 L82 40" stroke="url(#brassGrad)" stroke-width="3.4" stroke-linecap="round" />
+                <!-- Pivot ring -->
+                <circle cx="60" cy="14" r="6" fill="#062134" stroke="url(#brassGrad)" stroke-width="2.5" />
+                <!-- Compass north star glow -->
+                <path d="M60 2 L62.2 7.2 L67.4 8.2 L62.2 9.4 L60 14 L57.8 9.4 L52.6 8.2 L57.8 7.2 Z" fill="#f7df94" />
+              </svg>
+            </div>
+            <h1 class="game-title">Galleon Sextant</h1>
+            <p class="game-subtitle">Deep-Sea Navigation &amp; Salvage</p>
+          </div>
+
+          <nav class="menu-nav" aria-label="Menu Actions">
+            <button id="btn-start-game" class="menu-btn menu-btn-primary" type="button">
+              <span class="btn-icon" aria-hidden="true">&#9654;</span>
+              <span>Start Game</span>
+            </button>
+            <button id="btn-levels" class="menu-btn" type="button">
+              <span class="btn-icon" aria-hidden="true">&#9784;</span>
+              <span>Level Selection</span>
+            </button>
+            <button id="btn-instructions" class="menu-btn" type="button">
+              <span class="btn-icon" aria-hidden="true">&#10023;</span>
+              <span>Instructions</span>
+            </button>
+            <button id="btn-sound" class="menu-btn" type="button">
+              <span class="btn-icon" aria-hidden="true">&#9835;</span>
+              <span>Sound Settings</span>
+            </button>
+          </nav>
+
+          <div class="menu-footer">
+            <span id="selected-level-pill" class="depth-pill">
+              Level 1 &bull; Sunlit Reef (25 m)
+            </span>
+          </div>
+        </section>
+
+        <!-- Level Selection Modal -->
+        <div id="panel-levels" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="levels-title" hidden>
+          <div class="modal-card modal-wide">
+            <header class="modal-header">
+              <div>
+                <p class="modal-kicker">Chart Your Dive</p>
+                <h2 id="levels-title" class="modal-title">Level Selection</h2>
+              </div>
+              <button class="modal-close" type="button" data-close-panel aria-label="Close level selection">&times;</button>
+            </header>
+            <div id="level-grid" class="level-grid"></div>
+            <footer class="modal-footer">
+              <button class="menu-btn menu-btn-compact" type="button" data-close-panel>Back</button>
+              <button id="btn-launch-selected" class="menu-btn menu-btn-primary menu-btn-compact" type="button">
+                Launch Selected Dive
+              </button>
+            </footer>
+          </div>
+        </div>
+
+        <!-- Instructions Modal -->
+        <div id="panel-instructions" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="instructions-title" hidden>
+          <div class="modal-card">
+            <header class="modal-header">
+              <div>
+                <p class="modal-kicker">Captain&rsquo;s Log</p>
+                <h2 id="instructions-title" class="modal-title">Instructions</h2>
+              </div>
+              <button class="modal-close" type="button" data-close-panel aria-label="Close instructions">&times;</button>
+            </header>
+
+            <div class="instructions-body">
+              <p class="instructions-intro">
+                Pilot your vessel beneath sunlit waves, align the brass sextant with submerged beacons,
+                and recover lost nautical relics before the tide closes in.
+              </p>
+
+              <div class="controls-grid">
+                <div class="control-item">
+                  <div class="keycap-group">
+                    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+                    <span class="key-sep">or</span>
+                    <kbd>&uarr;&larr;&darr;&rarr;</kbd>
+                  </div>
+                  <div class="control-label">Navigate Currents</div>
+                </div>
+
+                <div class="control-item">
+                  <div class="keycap-group">
+                    <kbd>Mouse</kbd>
+                  </div>
+                  <div class="control-label">Aim the Sextant</div>
+                </div>
+
+                <div class="control-item">
+                  <div class="keycap-group">
+                    <kbd>Space</kbd>
+                    <span class="key-sep">/</span>
+                    <kbd>Click</kbd>
+                  </div>
+                  <div class="control-label">Lock Bearing &amp; Salvage</div>
+                </div>
+
+                <div class="control-item">
+                  <div class="keycap-group">
+                    <kbd>Esc</kbd>
+                  </div>
+                  <div class="control-label">Pause / Return to Menu</div>
+                </div>
+              </div>
+
+              <ul class="tips-list">
+                <li>Deeper levels bring stronger currents, dimmer visibility, and higher salvage rewards.</li>
+                <li>Use <strong>Sound Settings</strong> or the top-right speaker icon at any time to adjust ocean ambience.</li>
+              </ul>
+            </div>
+
+            <footer class="modal-footer">
+              <button class="menu-btn menu-btn-primary menu-btn-compact" type="button" data-close-panel>Got It</button>
+            </footer>
+          </div>
+        </div>
+
+        <!-- Sound Settings Modal -->
+        <div id="panel-sound" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sound-title" hidden>
+          <div class="modal-card modal-narrow">
+            <header class="modal-header">
+              <div>
+                <p class="modal-kicker">Audio Console</p>
+                <h2 id="sound-title" class="modal-title">Sound Settings</h2>
+              </div>
+              <button class="modal-close" type="button" data-close-panel aria-label="Close sound settings">&times;</button>
+            </header>
+
+            <div class="sound-body">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Master Sound</div>
+                  <div class="setting-desc">Mute or enable all audio output</div>
+                </div>
+                <button id="btn-mute-toggle" class="toggle-switch" type="button" role="switch" aria-checked="true">
+                  <span class="toggle-knob"></span>
+                </button>
+              </div>
+
+              <label class="slider-row" for="slider-music">
+                <div class="slider-header">
+                  <span class="setting-name">Ocean Ambience</span>
+                  <span id="val-music" class="slider-value">40%</span>
+                </div>
+                <input id="slider-music" class="brass-slider" type="range" min="0" max="100" step="1" value="40" />
+              </label>
+
+              <label class="slider-row" for="slider-sfx">
+                <div class="slider-header">
+                  <span class="setting-name">Sound Effects</span>
+                  <span id="val-sfx" class="slider-value">70%</span>
+                </div>
+                <input id="slider-sfx" class="brass-slider" type="range" min="0" max="100" step="1" value="70" />
+              </label>
+            </div>
+
+            <footer class="modal-footer">
+              <button id="btn-test-sound" class="menu-btn menu-btn-compact" type="button">Test Chime</button>
+              <button class="menu-btn menu-btn-primary menu-btn-compact" type="button" data-close-panel>Done</button>
+            </footer>
+          </div>
+        </div>
+
+        <!-- Playing HUD Shell (placeholder until gameplay phases) -->
+        <div id="playing-hud" class="playing-hud" hidden>
+          <div class="hud-left">
+            <span id="hud-level-badge" class="depth-pill">Level 1 &bull; Sunlit Reef</span>
+            <span id="hud-score-badge" class="depth-pill">Score: 0</span>
+          </div>
+          <div class="hud-right">
+            <button id="btn-return-menu" class="menu-btn menu-btn-compact" type="button">
+              &larr; Main Menu
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script src="js/config.js"></script>
   <script src="js/state.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/underwater.js"></script>
+  <script src="js/menu.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
