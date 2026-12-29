@@ -95,6 +95,7 @@
       x: m.x,
       y: m.y,
       angle: m.angle,
+      displayAngle: m.angle,
       halfLen: MIRROR_HALF_LEN,
       hitGlow: 0,
     }));
@@ -384,6 +385,9 @@
         if (wrapped < -Math.PI) wrapped += Math.PI * 2;
         m.angle += wrapped;
         mirrorSystem.lastDragAngle = ang;
+        if (GS.audio && Math.abs(wrapped) > 0.008) {
+          GS.audio.playMechanicalTick();
+        }
       } else {
         mirrorSystem.hoveredMirrorIdx = findMirrorAt(pos.x, pos.y);
       }
@@ -425,6 +429,9 @@
         const dir = event.deltaY < 0 ? 1 : -1;
         const step = event.altKey ? 0.015 : 0.055;
         m.angle += dir * step;
+        if (GS.audio) {
+          GS.audio.playMechanicalTick();
+        }
       },
       { passive: false, capture: true }
     );
@@ -460,16 +467,22 @@
       const m = mirrorSystem.mirrors[activeIdx];
       const keys = state.input.keys;
       const rate = keys.AltLeft || keys.AltRight ? 0.35 : 1.15;
-      if (keys.KeyG) m.angle -= rate * dt;
-      if (keys.KeyH) m.angle += rate * dt;
+      if (keys.KeyG) {
+        m.angle -= rate * dt;
+        if (GS.audio) GS.audio.playMechanicalTick();
+      }
+      if (keys.KeyH) {
+        m.angle += rate * dt;
+        if (GS.audio) GS.audio.playMechanicalTick();
+      }
     }
 
-    // Decay mirror glow before ray trace refreshes active hits
+    // Smoothly interpolate visual mirror rotation & decay hit glow
     for (let i = 0; i < mirrorSystem.mirrors.length; i += 1) {
-      mirrorSystem.mirrors[i].hitGlow = Math.max(
-        0,
-        mirrorSystem.mirrors[i].hitGlow - dt * 3.5
-      );
+      const m = mirrorSystem.mirrors[i];
+      const diff = m.angle - m.displayAngle;
+      m.displayAngle += diff * Math.min(1, dt * 16);
+      m.hitGlow = Math.max(0, m.hitGlow - dt * 3.5);
     }
 
     // Recompute optical reflections
@@ -490,7 +503,7 @@
             GS.menu.updateLevelUI();
           }
           if (GS.audio) {
-            GS.audio.playSelect();
+            GS.audio.playMirrorLock ? GS.audio.playMirrorLock() : GS.audio.playSelect();
           }
           addPopup(rec.x, rec.y - 26, `PRISM ${rec.label} +${pts}`, "#6ee7a8");
           if (GS.gravity && GS.gravity.recordAction) {
@@ -629,15 +642,38 @@
       ctx.moveTo(s.x1, s.y1);
       ctx.lineTo(s.x2, s.y2);
       ctx.stroke();
+
+      // Traveling glowing light pulses streaming along each reflected beam segment
+      const segLen = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+      if (segLen > 32) {
+        const pulseCount = Math.max(1, Math.min(4, Math.floor(segLen / 110)));
+        for (let p = 0; p < pulseCount; p += 1) {
+          const frac = ((t * 0.85 + p / pulseCount + s.bounce * 0.19) % 1);
+          const px = s.x1 + (s.x2 - s.x1) * frac;
+          const py = s.y1 + (s.y2 - s.y1) * frac;
+          const pGlow = ctx.createRadialGradient(px, py, 0.5, px, py, 10);
+          pGlow.addColorStop(0, "rgba(255, 255, 232, 0.92)");
+          pGlow.addColorStop(
+            1,
+            mirrorSystem.allLit
+              ? "rgba(255, 224, 128, 0)"
+              : "rgba(127, 238, 250, 0)"
+          );
+          ctx.fillStyle = pGlow;
+          ctx.beginPath();
+          ctx.arc(px, py, 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
 
-    // Sparkling reflection flare stars at hit points
+    // Sparkling reflection flare stars at hit points (with gentle rotating glint)
     for (let i = 0; i < mirrorSystem.hitPoints.length; i += 1) {
       const h = mirrorSystem.hitPoints[i];
-      const glowR = h.kind === "receiver" ? 20 : h.kind === "mirror" ? 16 : 9;
+      const glowR = h.kind === "receiver" ? 22 : h.kind === "mirror" ? 18 : 10;
       const g = ctx.createRadialGradient(h.x, h.y, 1, h.x, h.y, glowR);
       if (h.kind === "receiver") {
-        g.addColorStop(0, "rgba(180, 255, 210, 0.95)");
+        g.addColorStop(0, "rgba(190, 255, 218, 0.95)");
         g.addColorStop(1, "rgba(110, 231, 168, 0)");
       } else if (h.kind === "mirror") {
         g.addColorStop(0, "rgba(255, 252, 214, 0.95)");
@@ -650,6 +686,24 @@
       ctx.beginPath();
       ctx.arc(h.x, h.y, glowR, 0, Math.PI * 2);
       ctx.fill();
+
+      if (h.kind === "mirror" || h.kind === "receiver") {
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        ctx.rotate(t * 2.2 + i);
+        ctx.strokeStyle =
+          h.kind === "receiver"
+            ? "rgba(210, 255, 225, 0.85)"
+            : "rgba(255, 250, 215, 0.85)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-9, 0);
+        ctx.lineTo(9, 0);
+        ctx.moveTo(0, -9);
+        ctx.lineTo(0, 9);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     ctx.restore();
@@ -678,8 +732,8 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Rotate to mirror plane orientation
-      ctx.rotate(m.angle);
+      // Rotate smoothly to interpolated brass gimbal orientation
+      ctx.rotate(m.displayAngle !== undefined ? m.displayAngle : m.angle);
 
       // Brass mirror backing frame
       ctx.strokeStyle = isActive

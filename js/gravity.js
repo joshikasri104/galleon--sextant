@@ -92,7 +92,7 @@
     }
 
     if (GS.audio) {
-      GS.audio.playStartGame();
+      GS.audio.playGravityShift ? GS.audio.playGravityShift() : GS.audio.playStartGame();
     }
 
     updateHUD();

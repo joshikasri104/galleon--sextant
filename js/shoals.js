@@ -318,7 +318,7 @@
           shoalSystem.hull = Math.max(0, shoalSystem.hull - 1);
           updateHullUI();
           if (GS.audio) {
-            GS.audio.playClick();
+            GS.audio.playWaterImpact ? GS.audio.playWaterImpact() : GS.audio.playClick();
           }
 
           if (shoalSystem.hull <= 0) {

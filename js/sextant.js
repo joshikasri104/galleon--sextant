@@ -208,14 +208,22 @@
     const frame = getFrame();
     const rawRad = Math.atan2(py - frame.pivotY, px - frame.pivotX);
     const deg = 45 + ((rawRad - Math.PI / 2) * 180) / Math.PI;
-    sextant.angle = clamp(Math.round(deg * 10) / 10, 0, 90);
+    const next = clamp(Math.round(deg * 10) / 10, 0, 90);
+    if (Math.abs(next - sextant.angle) >= 0.4 && GS.audio && GS.audio.playMechanicalTick) {
+      GS.audio.playMechanicalTick();
+    }
+    sextant.angle = next;
   }
 
   function updateBallastFromPointer(px) {
     const frame = getFrame();
     const bal = getBallastGeometry(frame);
     const pct = ((px - bal.barLeft) / (bal.barRight - bal.barLeft)) * 100;
-    sextant.ballastTrim = clamp(Math.round(pct * 10) / 10, 0, 100);
+    const next = clamp(Math.round(pct * 10) / 10, 0, 100);
+    if (Math.abs(next - sextant.ballastTrim) >= 1.2 && GS.audio && GS.audio.playBallastCreak) {
+      GS.audio.playBallastCreak();
+    }
+    sextant.ballastTrim = next;
   }
 
   function attemptLockBearing() {
@@ -380,21 +388,27 @@
 
     if (keys.KeyQ) {
       sextant.angle = clamp(sextant.angle - armRate * dt, 0, 90);
+      if (GS.audio && GS.audio.playMechanicalTick) GS.audio.playMechanicalTick();
     }
     if (keys.KeyR) {
       sextant.angle = clamp(sextant.angle + armRate * dt, 0, 90);
+      if (GS.audio && GS.audio.playMechanicalTick) GS.audio.playMechanicalTick();
     }
     if (keys.Comma) {
       sextant.angle = clamp(sextant.angle - 6 * dt, 0, 90);
+      if (GS.audio && GS.audio.playMechanicalTick) GS.audio.playMechanicalTick();
     }
     if (keys.Period) {
       sextant.angle = clamp(sextant.angle + 6 * dt, 0, 90);
+      if (GS.audio && GS.audio.playMechanicalTick) GS.audio.playMechanicalTick();
     }
     if (keys.KeyZ || keys.BracketLeft) {
       sextant.ballastTrim = clamp(sextant.ballastTrim - ballastRate * dt, 0, 100);
+      if (GS.audio && GS.audio.playBallastCreak) GS.audio.playBallastCreak();
     }
     if (keys.KeyX || keys.BracketRight) {
       sextant.ballastTrim = clamp(sextant.ballastTrim + ballastRate * dt, 0, 100);
+      if (GS.audio && GS.audio.playBallastCreak) GS.audio.playBallastCreak();
     }
 
     // Dynamic ocean current + shifting deck cannon ballast affecting the plumb-bob

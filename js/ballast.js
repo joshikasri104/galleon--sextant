@@ -292,7 +292,9 @@
           if (GS.shoals && GS.shoals.updateHullUI) {
             GS.shoals.updateHullUI();
           }
-          if (GS.audio) GS.audio.playClick();
+          if (GS.audio) {
+            GS.audio.playWaterImpact ? GS.audio.playWaterImpact() : GS.audio.playClick();
+          }
           if (shoalState.hull <= 0) {
             shoalState.gameOver = true;
             state.bestScore = Math.max(state.bestScore, state.score);

@@ -407,10 +407,11 @@
       const bottomX =
         topX + r.skew + Math.cos(t * r.speed * 0.8 + r.phase) * 44;
       const pulse = 0.72 + Math.sin(t * r.speed * 1.3 + r.phase) * 0.28;
+      const breath = 0.88 + Math.sin(t * 0.45 + i * 0.8) * 0.12;
 
-      const grad = ctx.createLinearGradient(topX, 0, bottomX, HEIGHT * 0.9);
-      grad.addColorStop(0, `rgba(170, 240, 252, ${r.alpha * pulse * 1.65})`);
-      grad.addColorStop(0.55, `rgba(110, 212, 234, ${r.alpha * pulse * 0.72})`);
+      const grad = ctx.createLinearGradient(topX, 0, bottomX, HEIGHT * 0.92);
+      grad.addColorStop(0, `rgba(176, 244, 255, ${r.alpha * pulse * breath * 1.8})`);
+      grad.addColorStop(0.55, `rgba(110, 214, 236, ${r.alpha * pulse * breath * 0.82})`);
       grad.addColorStop(1, "rgba(10, 48, 68, 0)");
 
       ctx.fillStyle = grad;
