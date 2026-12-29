@@ -16,11 +16,12 @@
     },
     2: {
       cannons: [
-        { deck: "main", minX: -96, maxX: 78, localY: -36, radius: 16, speed: 0.88, phase: 1.1 },
+        { deck: "main", minX: -98, maxX: 78, localY: -36, radius: 16, speed: 0.94, phase: 0.9 },
+        { deck: "quarter", minX: 132, maxX: 224, localY: -90, radius: 14, speed: 0.86, phase: 2.5 },
       ],
       pendulums: [
-        { anchorX: 525, anchorY: 52, chainLen: 225, maxAngle: 0.48, radius: 22, speed: 0.96, phase: 0.0 },
-        { anchorX: 790, anchorY: 52, chainLen: 215, maxAngle: 0.42, radius: 20, speed: 1.08, phase: 2.0 },
+        { anchorX: 545, anchorY: 52, chainLen: 190, maxAngle: 0.52, radius: 21, speed: 1.02, phase: 1.35 },
+        { anchorX: 790, anchorY: 52, chainLen: 180, maxAngle: 0.46, radius: 20, speed: 1.12, phase: 2.2 },
       ],
     },
     3: {

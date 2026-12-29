@@ -23,20 +23,20 @@
     2: [
       {
         pattern: "horizontal",
-        cx: 550, cy: 175, rx: 44, ry: 19,
-        ampX: 175, ampY: 10, speed: 0.88, phase: 0.5,
+        cx: 560, cy: 176, rx: 44, ry: 19,
+        ampX: 185, ampY: 12, speed: 0.92, phase: 0.4,
         tint: "#27585e", accent: "#64d8ae",
       },
       {
         pattern: "vertical",
-        cx: 710, cy: 265, rx: 36, ry: 22,
-        ampX: 8, ampY: 102, speed: 1.05, phase: 2.1,
+        cx: 720, cy: 268, rx: 36, ry: 22,
+        ampX: 8, ampY: 104, speed: 1.08, phase: 2.0,
         tint: "#2d5264", accent: "#e8a868",
       },
       {
         pattern: "sine",
-        cx: 560, cy: 330, rx: 42, ry: 18,
-        ampX: 210, ampY: 54, speed: 0.78, phase: 0.9,
+        cx: 560, cy: 332, rx: 42, ry: 18,
+        ampX: 218, ampY: 58, speed: 0.84, phase: 0.9,
         tint: "#2b5d69", accent: "#7fe0ea",
       },
     ],

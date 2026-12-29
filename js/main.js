@@ -217,6 +217,10 @@
     if (GS.tutorial && state.mode === "playing") {
       GS.tutorial.render(ctx);
     }
+
+    if (GS.hud && state.mode === "playing" && GS.hud.renderIntroBanner) {
+      GS.hud.renderIntroBanner(ctx);
+    }
   }
 
   function loop(timestamp) {

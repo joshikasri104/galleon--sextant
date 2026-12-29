@@ -59,12 +59,12 @@
       }),
       Object.freeze({
         id: 2,
-        name: "Kelp Cathedral",
-        depth: "80 m",
+        name: "Shifting Ballast Passage",
+        depth: "78 m",
         difficulty: "Medium",
-        description: "Towering kelp currents hide sunken ship bells and shifting tide lanes.",
+        description: "Weave past moving shoals and swinging cannon ballast, align a 3-mirror chain, and adapt to 90° gravity shifts.",
         accent: "#52d1a0",
-        waterTint: Object.freeze({ top: "#0b414c", mid: "#05222c", bottom: "#020e16" }),
+        waterTint: Object.freeze({ top: "#0b4652", mid: "#05232f", bottom: "#020e17" }),
       }),
       Object.freeze({
         id: 3,

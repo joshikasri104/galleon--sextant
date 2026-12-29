@@ -15,6 +15,7 @@
 
   let els = {};
   let timerSeconds = 0;
+  let introTimer = 0;
   let lastScore = -1;
   let lastFormattedTime = "";
   let lastMirrorText = "";
@@ -70,6 +71,7 @@
 
   function reset() {
     timerSeconds = 0;
+    introTimer = state.level >= 2 ? 3.2 : 0;
     lastScore = -1;
     lastFormattedTime = "";
     lastMirrorText = "";
@@ -188,7 +190,45 @@
       timerSeconds += dt;
     }
 
+    if (introTimer > 0) {
+      introTimer = Math.max(0, introTimer - dt);
+    }
+
     sync(false);
+  }
+
+  function renderIntroBanner(ctx) {
+    if (state.mode !== "playing" || introTimer <= 0) {
+      return;
+    }
+    const lvl = GS.getSelectedLevel();
+    const w = GS.CONFIG.canvas.width;
+    const alpha = Math.min(1, introTimer * 1.1) * Math.min(1, (3.2 - introTimer) * 4 + 0.25);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "rgba(4, 20, 34, 0.86)";
+    ctx.strokeStyle = lvl.accent || "#e0be66";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(w / 2 - 224, 96, 448, 54, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = '700 18px "Palatino Linotype", Georgia, serif';
+    ctx.fillStyle = "#fff1bc";
+    ctx.fillText(`Level ${lvl.id}: ${lvl.name}`, w / 2, 118);
+
+    ctx.font = "500 11px system-ui, sans-serif";
+    ctx.fillStyle = "#a6d2e0";
+    ctx.fillText(
+      `Depth ${lvl.depth} • ${lvl.difficulty} — Align All Mirrors & Navigate Safe Lane`,
+      w / 2,
+      138
+    );
+    ctx.restore();
   }
 
   function getElapsedSeconds() {
@@ -205,6 +245,7 @@
     reset,
     update,
     sync,
+    renderIntroBanner,
     formatTime,
     getNavigationStatus,
     getElapsedSeconds,

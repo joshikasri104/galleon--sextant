@@ -29,14 +29,15 @@
       tutorialHints: true,
     },
     2: {
-      emitter: { x: 130, y: 138, angle: 0.16 },
+      emitter: { x: 126, y: 138, angle: 0.195 },
       mirrors: [
-        { x: 460, y: 192, angle: 0.42 },
-        { x: 540, y: 356, angle: -0.62 },
-        { x: 830, y: 294, angle: 0.18 },
+        { x: 430, y: 198, angle: 0.56 },
+        { x: 585, y: 344, angle: -0.58 },
+        { x: 815, y: 250, angle: 0.24 },
       ],
       receivers: [
-        { x: 880, y: 146, label: "A" },
+        { x: 730, y: 146, label: "A" },
+        { x: 985, y: 215, label: "B" },
       ],
     },
     3: {
