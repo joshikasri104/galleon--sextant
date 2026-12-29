@@ -106,6 +106,8 @@
     maxHull: MAX_HULL,
     invulnTimer: 0,
     gameOver: false,
+    loseReason: "",
+    patternPhase: 1,
     ripples: [],
     collisionCount: 0,
   };
@@ -143,15 +145,59 @@
     };
   }
 
-  function showGameOverBanner() {
+  function showGameOverBanner(reasonTitle, reasonSub) {
     const banner = document.getElementById("gameover-banner");
     if (!banner) return;
+    const title = document.getElementById("gameover-title");
     const sub = document.getElementById("gameover-subtitle");
     const lvl = GS.getSelectedLevel();
+    if (title && reasonTitle) {
+      title.textContent = reasonTitle;
+    }
     if (sub) {
-      sub.textContent = `Level ${lvl.id} • ${lvl.name} — Score: ${state.score} | Best: ${state.bestScore}`;
+      sub.textContent =
+        reasonSub ||
+        `Level ${lvl.id} • ${lvl.name} — Score: ${state.score} | Best: ${state.bestScore}`;
     }
     banner.hidden = false;
+  }
+
+  function triggerLose(reason) {
+    if (shoalSystem.gameOver) return;
+    shoalSystem.gameOver = true;
+    shoalSystem.loseReason = reason || "hull";
+    state.bestScore = Math.max(state.bestScore, state.score);
+    const lvl = GS.getSelectedLevel();
+    if (reason === "time") {
+      showGameOverBanner(
+        "Air Depleted — Time Expired",
+        `Level ${lvl.id} • ${lvl.name} — Score: ${state.score} | Best: ${state.bestScore}`
+      );
+    } else {
+      showGameOverBanner(
+        "Diver Stranded — Hull Breached",
+        `Level ${lvl.id} • ${lvl.name} — Score: ${state.score} | Best: ${state.bestScore}`
+      );
+    }
+    if (GS.audio && GS.audio.playWaterImpact) {
+      GS.audio.playWaterImpact();
+    }
+  }
+
+  function shiftPatternPhase(phaseNum) {
+    if (phaseNum <= shoalSystem.patternPhase) return;
+    shoalSystem.patternPhase = phaseNum;
+    for (let i = 0; i < shoalSystem.shoals.length; i += 1) {
+      const s = shoalSystem.shoals[i];
+      // Escalate speed & reverse alternating patterns so routes feel fresh & dynamic!
+      s.speed = (i % 2 === 0 ? 1 : -1) * Math.abs(s.speed) * 1.28;
+      s.ampX *= 1.12;
+      s.ampY *= 1.1;
+      s.hitFlash = 0.85;
+    }
+    if (GS.audio && GS.audio.playGravityShift) {
+      GS.audio.playGravityShift();
+    }
   }
 
   function hideGameOverBanner() {
@@ -176,6 +222,8 @@
     shoalSystem.hull = MAX_HULL;
     shoalSystem.invulnTimer = 0;
     shoalSystem.gameOver = false;
+    shoalSystem.loseReason = "";
+    shoalSystem.patternPhase = 1;
     shoalSystem.ripples = [];
     shoalSystem.collisionCount = 0;
     state.entities.shoals = shoalSystem;
@@ -316,9 +364,7 @@
           }
 
           if (shoalSystem.hull <= 0) {
-            shoalSystem.gameOver = true;
-            state.bestScore = Math.max(state.bestScore, state.score);
-            showGameOverBanner();
+            triggerLose("hull");
           }
         }
       }
@@ -510,6 +556,8 @@
     update,
     render,
     updateHullUI,
+    shiftPatternPhase,
+    triggerLose,
     hideGameOverBanner,
   };
 })(window);

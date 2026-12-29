@@ -13,6 +13,14 @@
     "status-danger",
   ];
 
+  // Optional countdown dive limits per level (null = untimed tutorial on Level 1)
+  const LEVEL_TIME_LIMITS = Object.freeze({
+    1: null,
+    2: 120,
+    3: 110,
+    4: 100,
+  });
+
   let els = {};
   let timerSeconds = 0;
   let introTimer = 0;
@@ -106,12 +114,15 @@
       }
     }
 
-    // 3. Dive timer (MM:SS)
-    const fmt = formatTime(timerSeconds);
+    // 3. Dive timer (stopwatch on Level 1, countdown with lose condition on Levels 2–4!)
+    const limit = LEVEL_TIME_LIMITS[state.level] || null;
+    const displayTime = limit !== null ? Math.max(0, limit - timerSeconds) : timerSeconds;
+    const fmt = formatTime(displayTime);
     if (force || fmt !== lastFormattedTime) {
       lastFormattedTime = fmt;
       if (els.timer) {
-        els.timer.textContent = fmt;
+        els.timer.textContent = limit !== null ? `Air ${fmt}` : fmt;
+        els.timer.classList.toggle("is-low", limit !== null && displayTime <= 20);
       }
     }
 
@@ -188,6 +199,12 @@
 
     if (!stopped) {
       timerSeconds += dt;
+      const limit = LEVEL_TIME_LIMITS[state.level] || null;
+      if (limit !== null && timerSeconds >= limit) {
+        if (GS.shoals && GS.shoals.triggerLose) {
+          GS.shoals.triggerLose("time");
+        }
+      }
     }
 
     if (introTimer > 0) {
@@ -249,5 +266,6 @@
     formatTime,
     getNavigationStatus,
     getElapsedSeconds,
+    LEVEL_TIME_LIMITS,
   };
 })(window);

@@ -54,6 +54,7 @@
     blockingBeam: false,
     blockingLane: false,
     deckTiltBias: 0,    // gentle normalized shift [-1..1] nudging sextant plumb-bob
+    patternPhase: 1,
     ripples: [],
   };
 
@@ -112,6 +113,7 @@
     ballastState.blockingBeam = false;
     ballastState.blockingLane = false;
     ballastState.deckTiltBias = 0;
+    ballastState.patternPhase = 1;
     ballastState.ripples = [];
 
     updatePositions(0.016);
@@ -295,18 +297,29 @@
             GS.audio.playWaterImpact ? GS.audio.playWaterImpact() : GS.audio.playClick();
           }
           if (shoalState.hull <= 0) {
-            shoalState.gameOver = true;
-            state.bestScore = Math.max(state.bestScore, state.score);
-            const banner = document.getElementById("gameover-banner");
-            const sub = document.getElementById("gameover-subtitle");
-            const lvl = GS.getSelectedLevel();
-            if (sub) {
-              sub.textContent = `Level ${lvl.id} • ${lvl.name} — Score: ${state.score} | Best: ${state.bestScore}`;
+            if (GS.shoals && GS.shoals.triggerLose) {
+              GS.shoals.triggerLose("hull");
+            } else {
+              shoalState.gameOver = true;
             }
-            if (banner) banner.hidden = false;
           }
         }
       }
+    }
+  }
+
+  function shiftPatternPhase(phaseNum) {
+    if (phaseNum <= ballastState.patternPhase) return;
+    ballastState.patternPhase = phaseNum;
+    for (let i = 0; i < ballastState.cannons.length; i += 1) {
+      ballastState.cannons[i].speed *= 1.24;
+      ballastState.cannons[i].hitFlash = 0.8;
+    }
+    for (let i = 0; i < ballastState.pendulums.length; i += 1) {
+      const p = ballastState.pendulums[i];
+      p.speed = (i % 2 === 0 ? -1 : 1) * Math.abs(p.speed) * 1.26;
+      p.maxAngle = Math.min(0.6, p.maxAngle + 0.06);
+      p.hitFlash = 0.8;
     }
   }
 
@@ -543,6 +556,7 @@
     update,
     render,
     intersectRay,
+    shiftPatternPhase,
     getDeckTiltBias,
   };
 })(window);

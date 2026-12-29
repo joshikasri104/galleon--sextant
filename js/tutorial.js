@@ -44,8 +44,16 @@
     };
   }
 
+  const L2_TIPS = Object.freeze({
+    rxA: "Tip: Align M1 → M2 → M3 into Receiver A to unlock Relay B!",
+    rxB: "Tip: Obstacles shifted! Time the ballast swing to charge RX B.",
+    sextant: "Tip: Lock 2 bearings (Q/R, Z/X, F) to adapt through gravity shifts.",
+    gate: "Tip: Ride the lit Safe Sea Lane to the Exit Gate before Air hits 00:00!",
+    done: "Passage mastered, Captain!",
+  });
+
   function isActive() {
-    return state.mode === "playing" && state.level === 1;
+    return state.mode === "playing" && (state.level === 1 || state.level === 2);
   }
 
   function reset() {
@@ -79,6 +87,57 @@
     if (!showCard) {
       return;
     }
+
+    const titleEl = els.card.querySelector(".tutorial-title");
+    if (state.level === 2) {
+      if (titleEl) titleEl.textContent = "Passage Objectives";
+      const rxA = GS.mirrors && GS.mirrors.state ? GS.mirrors.state.receivers.find((r) => r.label === "A") : null;
+      const rxB = GS.mirrors && GS.mirrors.state ? GS.mirrors.state.receivers.find((r) => r.label === "B") : null;
+      const l2Items = [
+        { key: "rxA", el: els.stepMove, label: "Power Relay <strong>Receiver A</strong>", done: Boolean(rxA && rxA.locked) },
+        { key: "rxB", el: els.stepMirror, label: "Charge unlocked <strong>Receiver B</strong>", done: Boolean(rxB && rxB.locked) },
+        { key: "sextant", el: els.stepAlign, label: "Lock <strong>2 Sextant Bearings</strong>", done: Boolean(GS.sextant && GS.sextant.state.bearingsLocked >= 2) },
+        { key: "gate", el: els.stepSextant, label: "Reach <strong>Safe Passage Gate</strong>", done: Boolean(GS.sealanes && GS.sealanes.state.gateReached) },
+      ];
+      if (els.stepGate) els.stepGate.hidden = true;
+      let foundCurr = false;
+      let doneN = 0;
+      let activeK = "done";
+      for (let i = 0; i < l2Items.length; i += 1) {
+        const it = l2Items[i];
+        if (it.done) doneN += 1;
+        if (!it.el) continue;
+        const textSpan = it.el.querySelector("span:last-child");
+        if (textSpan) textSpan.innerHTML = it.label;
+        it.el.classList.toggle("is-done", it.done);
+        const isCurr = !it.done && !foundCurr;
+        it.el.classList.toggle("is-current", isCurr);
+        if (isCurr) {
+          foundCurr = true;
+          activeK = it.key;
+        }
+      }
+      if (els.progressText) els.progressText.textContent = `${doneN}/4`;
+      if (els.progressFill) els.progressFill.style.width = `${(doneN / 4) * 100}%`;
+      if (els.tipText) els.tipText.textContent = L2_TIPS[activeK] || L2_TIPS.done;
+      return;
+    }
+
+    // Level 1 default labels
+    if (titleEl) titleEl.textContent = "Training Objectives";
+    if (els.stepGate) els.stepGate.hidden = false;
+    const l1Labels = [
+      "Swim with <strong>WASD</strong> or Hold Click",
+      "Rotate a Mirror (<strong>Drag</strong> / <strong>G&middot;H</strong>)",
+      "Reflect Beam into <strong>Receiver A</strong>",
+      "Lock Bearing (<strong>Q/R</strong>, <strong>Z/X</strong>, <strong>F</strong>)",
+      "Enter Glowing <strong>Safe Passage Gate</strong>",
+    ];
+    [els.stepMove, els.stepMirror, els.stepAlign, els.stepSextant, els.stepGate].forEach((el, idx) => {
+      if (!el) return;
+      const textSpan = el.querySelector("span:last-child");
+      if (textSpan) textSpan.innerHTML = l1Labels[idx];
+    });
 
     const items = [
       { key: "move", el: els.stepMove, done: tut.moved },
@@ -165,6 +224,21 @@
       tut.reachedGate = true;
     }
 
+    if (state.level === 2) {
+      const rxA = GS.mirrors && GS.mirrors.state ? GS.mirrors.state.receivers.find((r) => r.label === "A") : null;
+      const rxB = GS.mirrors && GS.mirrors.state ? GS.mirrors.state.receivers.find((r) => r.label === "B") : null;
+      const c =
+        (rxA && rxA.locked ? 1 : 0) +
+        (rxB && rxB.locked ? 1 : 0) +
+        (GS.sextant && GS.sextant.state.bearingsLocked >= 2 ? 1 : 0) +
+        (GS.sealanes && GS.sealanes.state.gateReached ? 1 : 0);
+      if (c !== tut.lastCompleteCount) {
+        tut.lastCompleteCount = c;
+        syncDOM();
+      }
+      return;
+    }
+
     const doneCount =
       (tut.moved ? 1 : 0) +
       (tut.rotatedMirror ? 1 : 0) +
@@ -216,7 +290,24 @@
     }
     const t = state.time.elapsed;
 
-    // Guide eye smoothly to the next immediate training objective
+    // Guide eye smoothly to the next immediate objective
+    if (state.level === 2) {
+      if (GS.mirrors && GS.mirrors.state && !GS.mirrors.state.allLit) {
+        const rxA = GS.mirrors.state.receivers.find((r) => r.label === "A");
+        const rxB = GS.mirrors.state.receivers.find((r) => r.label === "B");
+        if (rxA && !rxA.locked) {
+          drawWorldPointer(ctx, rxA.x, rxA.y, "1. POWER RX A", t);
+        } else if (rxB && !rxB.locked) {
+          drawWorldPointer(ctx, rxB.x, rxB.y, "2. CHARGE RX B", t);
+        }
+      } else if (GS.sealanes && GS.sealanes.state && !GS.sealanes.state.gateReached) {
+        const wps = GS.sealanes.state.waypoints;
+        const gate = wps[wps.length - 1];
+        if (gate) drawWorldPointer(ctx, gate.x, gate.y, "ESCAPE TO GATE", t);
+      }
+      return;
+    }
+
     if (!tut.alignedBeam && GS.mirrors && GS.mirrors.state) {
       const m1 = GS.mirrors.state.mirrors[0];
       const rx = GS.mirrors.state.receivers[0];
@@ -235,6 +326,16 @@
   }
 
   function getProgress() {
+    if (state.level === 2) {
+      const rxA = GS.mirrors && GS.mirrors.state ? GS.mirrors.state.receivers.find((r) => r.label === "A") : null;
+      const rxB = GS.mirrors && GS.mirrors.state ? GS.mirrors.state.receivers.find((r) => r.label === "B") : null;
+      const done =
+        (rxA && rxA.locked ? 1 : 0) +
+        (rxB && rxB.locked ? 1 : 0) +
+        (GS.sextant && GS.sextant.state.bearingsLocked >= 2 ? 1 : 0) +
+        (GS.sealanes && GS.sealanes.state.gateReached ? 1 : 0);
+      return { done, total: 4 };
+    }
     const done =
       (tut.moved ? 1 : 0) +
       (tut.rotatedMirror ? 1 : 0) +

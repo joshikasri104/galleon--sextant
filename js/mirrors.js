@@ -37,7 +37,7 @@
       ],
       receivers: [
         { x: 730, y: 146, label: "A" },
-        { x: 985, y: 215, label: "B" },
+        { x: 985, y: 215, label: "B", requires: "A" },
       ],
     },
     3: {
@@ -114,6 +114,9 @@
       x: r.x,
       y: r.y,
       label: r.label,
+      requires: r.requires || null, // interconnected relay dependency
+      unlocked: !r.requires,
+      shieldWarnTimer: 0,
       radius: RECEIVER_RADIUS,
       receiving: false,
       charge: 0,
@@ -490,11 +493,22 @@
     // Recompute optical reflections
     traceBeams();
 
-    // Charge & lock receivers hit by reflected beams
+    // Charge & lock receivers hit by reflected beams (enforcing interconnected relays!)
     let lockedCount = 0;
     for (let i = 0; i < mirrorSystem.receivers.length; i += 1) {
       const rec = mirrorSystem.receivers[i];
-      if (rec.receiving) {
+      if (rec.shieldWarnTimer > 0) {
+        rec.shieldWarnTimer = Math.max(0, rec.shieldWarnTimer - dt);
+      }
+
+      if (rec.receiving && !rec.unlocked) {
+        // Blocked by locked relay dependency!
+        if (rec.shieldWarnTimer <= 0) {
+          rec.shieldWarnTimer = 1.4;
+          addPopup(rec.x, rec.y - 28, `LOCK RX ${rec.requires} FIRST`, "#f0a06e");
+          if (GS.audio) GS.audio.playHover();
+        }
+      } else if (rec.receiving && rec.unlocked) {
         rec.charge = Math.min(1, rec.charge + dt / CHARGE_TIME);
         rec.pulse = Math.min(1, rec.pulse + dt * 3);
         if (rec.charge >= 1 && !rec.locked) {
@@ -510,6 +524,25 @@
           addPopup(rec.x, rec.y - 26, `PRISM ${rec.label} +${pts}`, "#6ee7a8");
           if (GS.gravity && GS.gravity.recordAction) {
             GS.gravity.recordAction("prism-lock");
+          }
+
+          // Unlock any interconnected receivers & escalate obstacle pattern!
+          let unlockedAny = false;
+          for (let j = 0; j < mirrorSystem.receivers.length; j += 1) {
+            const other = mirrorSystem.receivers[j];
+            if (other.requires === rec.label && !other.unlocked) {
+              other.unlocked = true;
+              unlockedAny = true;
+              addPopup(other.x, other.y - 34, `RELAY ${other.label} UNLOCKED!`, "#7fe0ea");
+            }
+          }
+          if (unlockedAny) {
+            if (GS.shoals && GS.shoals.shiftPatternPhase) {
+              GS.shoals.shiftPatternPhase(2);
+            }
+            if (GS.ballast && GS.ballast.shiftPatternPhase) {
+              GS.ballast.shiftPatternPhase(2);
+            }
           }
         }
       } else if (!rec.locked) {
@@ -801,13 +834,51 @@
     }
   }
 
+  function drawRelayLinks(ctx, t) {
+    ctx.save();
+    for (let i = 0; i < mirrorSystem.receivers.length; i += 1) {
+      const target = mirrorSystem.receivers[i];
+      if (!target.requires) continue;
+      const source = mirrorSystem.receivers.find((r) => r.label === target.requires);
+      if (!source) continue;
+
+      ctx.strokeStyle = target.unlocked
+        ? "rgba(110, 238, 200, 0.52)"
+        : "rgba(224, 178, 108, 0.28)";
+      ctx.lineWidth = target.unlocked ? 2.4 : 1.6;
+      ctx.setLineDash([6, 8]);
+      ctx.lineDashOffset = target.unlocked ? -t * 38 : 0;
+      ctx.beginPath();
+      ctx.moveTo(source.x, source.y);
+      ctx.lineTo(target.x, target.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
   function drawReceivers(ctx, t) {
+    drawRelayLinks(ctx, t);
     for (let i = 0; i < mirrorSystem.receivers.length; i += 1) {
       const rec = mirrorSystem.receivers[i];
       const pulse = 0.7 + Math.sin(t * 4 + i) * 0.3;
 
       ctx.save();
       ctx.translate(rec.x, rec.y);
+
+      // Shielded relay ring for locked dependent receivers
+      if (!rec.unlocked) {
+        ctx.strokeStyle =
+          rec.shieldWarnTimer > 0
+            ? "rgba(255, 162, 114, 0.85)"
+            : "rgba(218, 176, 104, 0.42)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, rec.radius + 9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
       // Radiant glow when receiving or locked
       if (rec.locked || rec.charge > 0) {
@@ -877,9 +948,17 @@
       // Label beneath receiver prism
       ctx.font = "700 10px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillStyle = rec.locked ? "#ffe28a" : "#98bac9";
+      ctx.fillStyle = rec.locked
+        ? "#ffe28a"
+        : !rec.unlocked
+        ? "#e0a96e"
+        : "#98bac9";
       ctx.fillText(
-        rec.locked ? `RX ${rec.label} ✓` : `RX ${rec.label}`,
+        rec.locked
+          ? `RX ${rec.label} ✓`
+          : !rec.unlocked
+          ? `RX ${rec.label} 🔒`
+          : `RX ${rec.label}`,
         0,
         rec.radius + 18
       );

@@ -256,7 +256,7 @@
         ? '<span class="best-badge">New Best</span>'
         : "";
       const tutRow = summary.tutProg
-        ? `<div class="summary-row"><span>Training Objectives</span><strong>${summary.tutProg.done}/${summary.tutProg.total}</strong></div>`
+        ? `<div class="summary-row"><span>${state.level === 1 ? "Training Objectives" : "Passage Objectives"}</span><strong>${summary.tutProg.done}/${summary.tutProg.total}</strong></div>`
         : "";
       summaryEl.innerHTML = `
         <div class="summary-row"><span>Clear Time</span><strong>${summary.formattedTime}</strong></div>

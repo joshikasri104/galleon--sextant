@@ -720,6 +720,12 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
+.hud-num.is-low {
+  color: #ff8a78;
+  border-color: rgba(255, 118, 98, 0.72);
+  animation: hullPulse 0.8s ease-in-out infinite alternate;
+}
+
 .hud-score-bump {
   animation: scorePop 0.35s ease;
 }
