@@ -721,6 +721,20 @@ kbd {
   display: none;
 }
 
+.passage-card {
+  text-align: center;
+}
+
+.passage-header {
+  justify-content: center;
+  text-align: center;
+}
+
+.passage-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 680px) {
   .level-grid,
   .controls-grid {

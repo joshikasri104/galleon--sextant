@@ -420,8 +420,10 @@
     }
 
     // 6. Apply underwater thrust, subtle idle buoyancy, and water drag
-    player.vx += inputX * PLAYER_CONFIG.accel * dt;
-    player.vy += inputY * PLAYER_CONFIG.accel * dt;
+    const inSafeLane = GS.sealanes && GS.sealanes.isPlayerInSafeLane();
+    const laneMult = inSafeLane ? 1.35 : 1;
+    player.vx += inputX * PLAYER_CONFIG.accel * laneMult * dt;
+    player.vy += inputY * PLAYER_CONFIG.accel * laneMult * dt;
 
     if (Math.hypot(inputX, inputY) < 0.05 && player.boostTimer <= 0) {
       const bob = Math.sin(state.time.elapsed * PLAYER_CONFIG.buoyancyFreq);
@@ -432,11 +434,11 @@
     player.vx *= damping;
     player.vy *= damping;
 
-    // Speed clamp (higher allowance during active boost)
+    // Speed clamp (higher allowance during active boost or inside safe sea lane)
     const speedCap =
       player.boostTimer > 0
         ? PLAYER_CONFIG.boostMaxSpeed
-        : PLAYER_CONFIG.maxSpeed;
+        : PLAYER_CONFIG.maxSpeed * laneMult;
     const curSpeed = Math.hypot(player.vx, player.vy);
     if (curSpeed > speedCap) {
       const scale = speedCap / curSpeed;
@@ -504,12 +506,20 @@
     ctx.translate(player.x, player.y);
 
     // Subtle soft aura behind diver for crisp figure-ground readability
-    const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, 36);
-    aura.addColorStop(0, player.boostTimer > 0 ? "rgba(127, 224, 234, 0.36)" : "rgba(127, 224, 234, 0.16)");
+    const inSafeLane = GS.sealanes && GS.sealanes.isPlayerInSafeLane();
+    const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, 38);
+    aura.addColorStop(
+      0,
+      player.boostTimer > 0
+        ? "rgba(127, 224, 234, 0.36)"
+        : inSafeLane
+        ? "rgba(255, 228, 128, 0.34)"
+        : "rgba(127, 224, 234, 0.16)"
+    );
     aura.addColorStop(1, "rgba(127, 224, 234, 0)");
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(0, 0, 36, 0, Math.PI * 2);
+    ctx.arc(0, 0, 38, 0, Math.PI * 2);
     ctx.fill();
 
     // Flip horizontally based on aim direction

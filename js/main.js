@@ -129,6 +129,10 @@
       GS.mirrors.update(dt);
     }
 
+    if (GS.sealanes && state.mode === "playing") {
+      GS.sealanes.update(dt);
+    }
+
     if (GS.sextant && state.mode === "playing") {
       GS.sextant.update(dt);
     }
@@ -150,6 +154,10 @@
     } else {
       ctx.fillStyle = CONFIG.canvas.backgroundColor;
       ctx.fillRect(0, 0, CONFIG.canvas.width, CONFIG.canvas.height);
+    }
+
+    if (GS.sealanes && state.mode === "playing") {
+      GS.sealanes.render(ctx);
     }
 
     if (GS.mirrors && state.mode === "playing") {
@@ -219,6 +227,9 @@
     }
     if (GS.mirrors) {
       GS.mirrors.init();
+    }
+    if (GS.sealanes) {
+      GS.sealanes.init();
     }
     start();
   }

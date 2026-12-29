@@ -25,6 +25,9 @@
       btnLaunchSelected: document.getElementById("btn-launch-selected"),
       btnReturnMenu: document.getElementById("btn-return-menu"),
       btnQuickMute: document.getElementById("btn-quick-mute"),
+      btnPassageMenu: document.getElementById("btn-passage-menu"),
+      btnReplayLevel: document.getElementById("btn-replay-level"),
+      btnNextLevel: document.getElementById("btn-next-level"),
 
       panelLevels: document.getElementById("panel-levels"),
       panelInstructions: document.getElementById("panel-instructions"),
@@ -203,6 +206,9 @@
     if (GS.mirrors) {
       GS.mirrors.reset();
     }
+    if (GS.sealanes) {
+      GS.sealanes.reset();
+    }
     syncModeUI();
   }
 
@@ -210,6 +216,9 @@
     GS.audio.playClick();
     state.mode = "menu";
     state.menu.activePanel = null;
+    if (GS.sealanes && GS.sealanes.hidePassageBanner) {
+      GS.sealanes.hidePassageBanner();
+    }
     syncModeUI();
   }
 
@@ -261,6 +270,23 @@
 
     if (els.btnReturnMenu) {
       els.btnReturnMenu.addEventListener("click", returnToMenu);
+    }
+
+    if (els.btnPassageMenu) {
+      els.btnPassageMenu.addEventListener("click", returnToMenu);
+    }
+
+    if (els.btnReplayLevel) {
+      els.btnReplayLevel.addEventListener("click", startSelectedGame);
+    }
+
+    if (els.btnNextLevel) {
+      els.btnNextLevel.addEventListener("click", () => {
+        if (state.level < CONFIG.levels.length) {
+          state.level += 1;
+        }
+        startSelectedGame();
+      });
     }
 
     // Close panel buttons

@@ -235,6 +235,24 @@
         <div id="playing-hint" class="playing-hint" hidden>
           WASD/Click Swim &bull; Space Boost &bull; Q/R Arm &bull; Z/X Ballast &bull; F Lock &bull; Drag Mirror / G&middot;H Rotate
         </div>
+
+        <!-- Safe Passage Completion Banner -->
+        <div id="passage-banner" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="passage-title" hidden>
+          <div class="modal-card modal-narrow passage-card">
+            <header class="modal-header passage-header">
+              <div>
+                <p class="modal-kicker">Safe Sea Lane Navigated</p>
+                <h2 id="passage-title" class="modal-title">Safe Passage Cleared!</h2>
+              </div>
+            </header>
+            <p id="passage-subtitle" class="instructions-intro"></p>
+            <footer class="modal-footer passage-actions">
+              <button id="btn-passage-menu" class="menu-btn menu-btn-compact" type="button">Main Menu</button>
+              <button id="btn-replay-level" class="menu-btn menu-btn-compact" type="button">Replay</button>
+              <button id="btn-next-level" class="menu-btn menu-btn-primary menu-btn-compact" type="button">Next Level &rarr;</button>
+            </footer>
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -245,6 +263,7 @@
   <script src="js/underwater.js"></script>
   <script src="js/player.js"></script>
   <script src="js/mirrors.js"></script>
+  <script src="js/sealanes.js"></script>
   <script src="js/sextant.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/main.js"></script>
