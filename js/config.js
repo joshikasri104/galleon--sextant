@@ -50,12 +50,12 @@
     levels: Object.freeze([
       Object.freeze({
         id: 1,
-        name: "Sunlit Reef",
-        depth: "25 m",
-        difficulty: "Easy",
-        description: "Calm turquoise shallows scattered with drifting charts and brass astrolabe shards.",
-        accent: "#4dd0e1",
-        waterTint: Object.freeze({ top: "#0f4c64", mid: "#07283d", bottom: "#03121e" }),
+        name: "Sextant Training Chamber",
+        depth: "18 m",
+        difficulty: "Tutorial",
+        description: "Beginner chamber: learn mirror alignment, dodge a calm shoal, and follow the glowing safe lane.",
+        accent: "#5be3ec",
+        waterTint: Object.freeze({ top: "#12576f", mid: "#083047", bottom: "#031422" }),
       }),
       Object.freeze({
         id: 2,

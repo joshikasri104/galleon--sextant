@@ -10,11 +10,9 @@
   const LEVEL_BALLAST = Object.freeze({
     1: {
       cannons: [
-        { deck: "main", minX: -92, maxX: 74, localY: -36, radius: 16, speed: 0.72, phase: 0.4 },
+        { deck: "main", minX: -82, maxX: 62, localY: -36, radius: 15, speed: 0.52, phase: 0.4 },
       ],
-      pendulums: [
-        { anchorX: 605, anchorY: 56, chainLen: 210, maxAngle: 0.46, radius: 22, speed: 0.85, phase: 0.2 },
-      ],
+      pendulums: [],
     },
     2: {
       cannons: [

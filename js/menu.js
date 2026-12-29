@@ -229,6 +229,9 @@
     if (GS.hud) {
       GS.hud.reset();
     }
+    if (GS.tutorial) {
+      GS.tutorial.reset();
+    }
     syncModeUI();
   }
 
@@ -241,6 +244,9 @@
     }
     if (GS.shoals && GS.shoals.hideGameOverBanner) {
       GS.shoals.hideGameOverBanner();
+    }
+    if (GS.tutorial && GS.tutorial.syncDOM) {
+      GS.tutorial.syncDOM();
     }
     syncModeUI();
   }

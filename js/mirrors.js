@@ -18,14 +18,15 @@
   // Handcrafted optical puzzles for all 4 levels (all clear of top HUD & bottom-right sextant)
   const LEVEL_PUZZLES = Object.freeze({
     1: {
-      emitter: { x: 140, y: 150, angle: 0.24 }, // aims gently down-right toward M1
+      emitter: { x: 140, y: 150, angle: 0.24 }, // auto-aimed dead-center on M1
       mirrors: [
-        { x: 430, y: 222, angle: -0.35 },
-        { x: 760, y: 170, angle: 0.55 },
+        { x: 430, y: 222, angle: -0.14 }, // nearly aligned toward M2 for beginner "aha" moment!
+        { x: 745, y: 178, angle: 0.42 },
       ],
       receivers: [
-        { x: 890, y: 318, label: "A" },
+        { x: 885, y: 312, label: "A" },
       ],
+      tutorialHints: true,
     },
     2: {
       emitter: { x: 130, y: 138, angle: 0.16 },
@@ -905,11 +906,37 @@
     ctx.restore();
   }
 
+  function drawTutorialGuides(ctx, t) {
+    const puzzle = getPuzzleForLevel(state.level);
+    if (!puzzle.tutorialHints || mirrorSystem.allLit) {
+      return;
+    }
+    const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3.5));
+    ctx.save();
+    ctx.strokeStyle = `rgba(247, 223, 148, ${0.22 * pulse})`;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 9]);
+    // Gentle dotted target guide showing M1 -> M2 -> RX A training path
+    if (mirrorSystem.mirrors.length >= 2 && mirrorSystem.receivers.length >= 1) {
+      const m1 = mirrorSystem.mirrors[0];
+      const m2 = mirrorSystem.mirrors[1];
+      const rx = mirrorSystem.receivers[0];
+      ctx.beginPath();
+      ctx.moveTo(m1.x, m1.y);
+      ctx.lineTo(m2.x, m2.y);
+      ctx.lineTo(rx.x, rx.y);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
   function render(ctx) {
     if (state.mode !== "playing") {
       return;
     }
     const t = state.time.elapsed;
+    drawTutorialGuides(ctx, t);
     drawBeams(ctx, t);
     drawEmitter(ctx, t);
     drawReceivers(ctx, t);

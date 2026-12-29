@@ -252,6 +252,36 @@
             </span>
           </div>
         </div>
+        <!-- Level 1 Training Chamber Checklist -->
+        <aside id="tutorial-card" class="tutorial-card" aria-label="Training Objectives" hidden>
+          <div class="tutorial-header">
+            <span class="tutorial-title">Training Checklist</span>
+            <button id="btn-toggle-tutorial" class="tutorial-close" type="button" aria-label="Hide training guide">&times;</button>
+          </div>
+          <ol class="tutorial-list">
+            <li id="tut-step-move" class="tut-item">
+              <span class="tut-check" aria-hidden="true"></span>
+              <span>Swim with <strong>WASD</strong> or Hold Click</span>
+            </li>
+            <li id="tut-step-mirror" class="tut-item">
+              <span class="tut-check" aria-hidden="true"></span>
+              <span>Rotate a Mirror (<strong>Drag</strong> / <strong>G&middot;H</strong>)</span>
+            </li>
+            <li id="tut-step-align" class="tut-item">
+              <span class="tut-check" aria-hidden="true"></span>
+              <span>Reflect Beam into <strong>Receiver A</strong></span>
+            </li>
+            <li id="tut-step-sextant" class="tut-item">
+              <span class="tut-check" aria-hidden="true"></span>
+              <span>Lock Bearing (<strong>Q/R</strong>, <strong>Z/X</strong>, <strong>F</strong>)</span>
+            </li>
+            <li id="tut-step-gate" class="tut-item">
+              <span class="tut-check" aria-hidden="true"></span>
+              <span>Enter Glowing <strong>Safe Passage Gate</strong></span>
+            </li>
+          </ol>
+        </aside>
+
         <div id="playing-hint" class="playing-hint" hidden>
           WASD/Click Swim &bull; Space Boost &bull; Q/R Arm &bull; Z/X Ballast &bull; F Lock &bull; Drag Mirror / G&middot;H Rotate
         </div>
@@ -307,6 +337,7 @@
   <script src="js/ballast.js"></script>
   <script src="js/sextant.js"></script>
   <script src="js/hud.js"></script>
+  <script src="js/tutorial.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/main.js"></script>
 </body>

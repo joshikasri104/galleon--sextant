@@ -159,6 +159,10 @@
       GS.hud.update(dt);
     }
 
+    if (GS.tutorial && state.mode === "playing") {
+      GS.tutorial.update();
+    }
+
     if (state.mode === "playing") {
       const frameEl = document.getElementById("game-frame");
       if (frameEl) {
@@ -208,6 +212,10 @@
 
     if (GS.gravity && state.mode === "playing") {
       GS.gravity.render(ctx);
+    }
+
+    if (GS.tutorial && state.mode === "playing") {
+      GS.tutorial.render(ctx);
     }
   }
 
@@ -280,6 +288,9 @@
     }
     if (GS.hud) {
       GS.hud.init();
+    }
+    if (GS.tutorial) {
+      GS.tutorial.init();
     }
     start();
   }

@@ -15,15 +15,9 @@
     1: [
       {
         pattern: "horizontal",
-        cx: 590, cy: 205, rx: 46, ry: 20,
-        ampX: 165, ampY: 12, speed: 0.72, phase: 0.0,
-        tint: "#2e5c6b", accent: "#6be0d6",
-      },
-      {
-        pattern: "vertical",
-        cx: 855, cy: 270, rx: 38, ry: 22,
-        ampX: 10, ampY: 95, speed: 0.9, phase: 1.4,
-        tint: "#36546a", accent: "#f0b868",
+        cx: 605, cy: 360, rx: 40, ry: 18,
+        ampX: 118, ampY: 8, speed: 0.48, phase: 0.0,
+        tint: "#2e6472", accent: "#6be0d6",
       },
     ],
     2: [

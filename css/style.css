@@ -899,6 +899,109 @@ kbd {
   flex-wrap: wrap;
 }
 
+/* Level 1 Sextant Training Chamber Checklist */
+.tutorial-card {
+  position: absolute;
+  left: 18px;
+  bottom: 48px;
+  z-index: 16;
+  width: 262px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(224, 190, 102, 0.44);
+  background: rgba(4, 20, 34, 0.8);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+  pointer-events: auto;
+}
+
+.tutorial-card[hidden] {
+  display: none;
+}
+
+.tutorial-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(224, 190, 102, 0.22);
+}
+
+.tutorial-title {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brass-bright);
+}
+
+.tutorial-close {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(152, 186, 201, 0.35);
+  background: rgba(8, 32, 48, 0.8);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tutorial-close:hover {
+  color: var(--text-light);
+  border-color: var(--brass-bright);
+}
+
+.tutorial-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tut-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.25;
+  transition: color 0.2s ease;
+}
+
+.tut-item.is-current {
+  color: var(--text-light);
+}
+
+.tut-item.is-done {
+  color: rgba(110, 231, 168, 0.85);
+  text-decoration: line-through;
+}
+
+.tut-check {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(152, 186, 201, 0.45);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tut-item.is-current .tut-check {
+  border-color: var(--brass-bright);
+  box-shadow: 0 0 8px rgba(247, 223, 148, 0.38);
+}
+
+.tut-item.is-done .tut-check {
+  border-color: #6ee7a8;
+  background: #6ee7a8;
+}
+
 @media (max-width: 680px) {
   .level-grid,
   .controls-grid {
