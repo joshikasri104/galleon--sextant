@@ -257,8 +257,12 @@
 
     for (let i = 0; i < motes.length; i += 1) {
       const m = motes[i];
-      m.x += m.speedX * dt;
-      m.y += m.speedY * dt;
+      const cur =
+        state.mode === "playing" && GS.physics
+          ? GS.physics.getCurrentAt(m.x, m.y, state.time.elapsed)
+          : { vx: 0, vy: 0 };
+      m.x += (m.speedX + cur.vx * 0.45) * dt;
+      m.y += (m.speedY + cur.vy * 0.45) * dt;
       if (m.x < -12) m.x = WIDTH + 12;
       if (m.x > WIDTH + 12) m.x = -12;
       if (m.y < -12) m.y = HEIGHT + 12;

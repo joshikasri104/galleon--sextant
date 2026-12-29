@@ -48,6 +48,8 @@
     hitFlash: 0,
     lastBumpTime: 0,
     collidingSurface: null,
+    isGrounded: false,
+    groundNormal: { x: 0, y: -1 },
   };
 
   // Exhaust bubbles & collision bump ripples
@@ -68,6 +70,8 @@
     player.boostCooldownTimer = 0;
     player.hitFlash = 0;
     player.collidingSurface = null;
+    player.isGrounded = false;
+    player.groundNormal = { x: 0, y: -1 };
 
     trailBubbles.length = 0;
     bumpRipples.length = 0;
@@ -225,14 +229,27 @@
       player.x += wxN * pen;
       player.y += wyN * pen;
 
-      // Remove inward velocity component for silky sliding along wooden planks
-      const vn = player.vx * wxN + player.vy * wyN;
-      if (vn < 0) {
-        emitBumpFeedback(wxN, wyN, -vn);
-        player.vx -= wxN * vn * 1.12;
-        player.vy -= wyN * vn * 1.12;
+      // Remove inward velocity component with unified impulse & wood friction
+      const impact = GS.physics
+        ? GS.physics.resolveImpulse(player, wxN, wyN, 0, 0, 0.14, 0.22, 0)
+        : -(player.vx * wxN + player.vy * wyN);
+      if (impact > 0) {
+        emitBumpFeedback(wxN, wyN, impact);
+        if (GS.physics) {
+          GS.physics.emitSiltPuff(
+            player.x - wxN * player.radius,
+            player.y - wyN * player.radius,
+            wxN,
+            wyN,
+            impact
+          );
+        }
       }
 
+      if (GS.physics && GS.physics.isSupportingNormal(wxN, wyN)) {
+        player.isGrounded = true;
+        player.groundNormal = { x: wxN, y: wyN };
+      }
       player.collidingSurface = box.name;
     }
   }
@@ -265,11 +282,24 @@
         player.x = targetX;
         player.y = targetY;
 
-        const vn = player.vx * nx + player.vy * ny;
-        if (vn < 0) {
-          emitBumpFeedback(nx, ny, -vn);
-          player.vx -= nx * vn * 1.08;
-          player.vy -= ny * vn * 1.08;
+        const impact = GS.physics
+          ? GS.physics.resolveImpulse(player, nx, ny, 0, 0, 0.12, 0.24, 0)
+          : -(player.vx * nx + player.vy * ny);
+        if (impact > 0) {
+          emitBumpFeedback(nx, ny, impact);
+          if (GS.physics) {
+            GS.physics.emitSiltPuff(
+              player.x - nx * player.radius,
+              player.y - ny * player.radius,
+              nx,
+              ny,
+              impact
+            );
+          }
+        }
+        if (GS.physics && GS.physics.isSupportingNormal(nx, ny)) {
+          player.isGrounded = true;
+          player.groundNormal = { x: nx, y: ny };
         }
         player.collidingSurface = "rock";
       }
@@ -287,12 +317,20 @@
         emitBumpFeedback(1, 0, -player.vx);
         player.vx *= -0.18;
       }
+      if (GS.physics && GS.physics.isSupportingNormal(1, 0)) {
+        player.isGrounded = true;
+        player.groundNormal = { x: 1, y: 0 };
+      }
       player.collidingSurface = "boundary";
     } else if (player.x > maxX) {
       player.x = maxX;
       if (player.vx > 0) {
         emitBumpFeedback(-1, 0, player.vx);
         player.vx *= -0.18;
+      }
+      if (GS.physics && GS.physics.isSupportingNormal(-1, 0)) {
+        player.isGrounded = true;
+        player.groundNormal = { x: -1, y: 0 };
       }
       player.collidingSurface = "boundary";
     }
@@ -303,6 +341,10 @@
         emitBumpFeedback(0, 1, -player.vy);
         player.vy *= -0.18;
       }
+      if (GS.physics && GS.physics.isSupportingNormal(0, 1)) {
+        player.isGrounded = true;
+        player.groundNormal = { x: 0, y: 1 };
+      }
       player.collidingSurface = "surface";
     }
 
@@ -312,9 +354,18 @@
       : HEIGHT - 102;
     if (player.y > floorY) {
       player.y = floorY;
-      if (player.vy > 0) {
-        emitBumpFeedback(0, -1, player.vy);
-        player.vy *= -0.12;
+      const impact = GS.physics
+        ? GS.physics.resolveImpulse(player, 0, -1, 0, 0, 0.1, 0.28, 0)
+        : Math.max(0, player.vy);
+      if (impact > 0) {
+        emitBumpFeedback(0, -1, impact);
+        if (GS.physics) {
+          GS.physics.emitSiltPuff(player.x, floorY + player.radius * 0.7, 0, -1, impact);
+        }
+      }
+      if (GS.physics && GS.physics.isSupportingNormal(0, -1)) {
+        player.isGrounded = true;
+        player.groundNormal = { x: 0, y: -1 };
       }
       player.collidingSurface = "seafloor";
     }
@@ -423,11 +474,27 @@
       triggerBoost(inputX, inputY);
     }
 
-    // 6. Apply underwater thrust, active gravity vector, subtle buoyancy, and drag
+    // 6. Apply underwater thrust, gravity, subtle ocean current, buoyancy, and drag
     const g = GS.gravity ? GS.gravity.getVector() : { gx: 0, gy: 1 };
     const gAccel = GS.gravity ? GS.gravity.GRAVITY_ACCEL : 0;
     const inSafeLane = GS.sealanes && GS.sealanes.isPlayerInSafeLane();
     const laneMult = inSafeLane ? 1.35 : 1;
+
+    // Gentle environmental ocean current drift (calmer when grounded or in safe lane)
+    if (GS.physics && !player.isGrounded) {
+      const cur = GS.physics.getCurrentAt(player.x, player.y, state.time.elapsed);
+      const curScale = inSafeLane ? 0.3 : 1;
+      player.vx += cur.vx * curScale * dt;
+      player.vy += cur.vy * curScale * dt;
+    }
+
+    // Slight gravity-aware push-off impulse when boosting off a surface
+    const boostReady = player.boostCooldownTimer <= 0;
+    if (keys.Space && boostReady && player.isGrounded) {
+      player.vx += player.groundNormal.x * 95;
+      player.vy += player.groundNormal.y * 95;
+    }
+
     player.vx += (inputX * PLAYER_CONFIG.accel * laneMult + g.gx * gAccel) * dt;
     player.vy += (inputY * PLAYER_CONFIG.accel * laneMult + g.gy * gAccel) * dt;
 
@@ -437,7 +504,8 @@
       player.vy -= g.gy * bob * PLAYER_CONFIG.buoyancyStrength * dt;
     }
 
-    const damping = Math.exp(-PLAYER_CONFIG.drag * dt);
+    const dragMult = GS.physics ? GS.physics.getFluidDragFactor(player.y) : 1;
+    const damping = Math.exp(-PLAYER_CONFIG.drag * dragMult * dt);
     player.vx *= damping;
     player.vy *= damping;
 
@@ -453,16 +521,18 @@
       player.vy *= scale;
     }
 
-    // 7. Integrate position
-    player.x += player.vx * dt;
-    player.y += player.vy * dt;
-
-    // 8. Resolve collisions (run twice for rock-solid corner stability)
+    // 7 & 8. Adaptive sub-stepped integration + collision resolution (zero tunneling)
+    const substeps = GS.physics ? GS.physics.getSubstepCount(curSpeed, dt) : 1;
+    const subDt = dt / substeps;
     player.collidingSurface = null;
-    resolveGalleonCollisions();
-    resolveRockCollisions();
-    resolveWorldBoundaries();
-    resolveGalleonCollisions();
+    player.isGrounded = false;
+    for (let step = 0; step < substeps; step += 1) {
+      player.x += player.vx * subDt;
+      player.y += player.vy * subDt;
+      resolveGalleonCollisions();
+      resolveRockCollisions();
+      resolveWorldBoundaries();
+    }
 
     player.speed = Math.hypot(player.vx, player.vy);
     player.swimPhase += dt * (2.6 + player.speed * 0.048);

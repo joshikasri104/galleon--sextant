@@ -151,6 +151,10 @@
       GS.gravity.update(dt);
     }
 
+    if (GS.physics && state.mode === "playing") {
+      GS.physics.update(dt);
+    }
+
     if (state.mode === "playing") {
       const frameEl = document.getElementById("game-frame");
       if (frameEl) {
@@ -188,6 +192,10 @@
 
     if (GS.player && state.mode === "playing") {
       GS.player.render(ctx);
+    }
+
+    if (GS.physics && state.mode === "playing") {
+      GS.physics.render(ctx);
     }
 
     if (GS.sextant && state.mode === "playing") {

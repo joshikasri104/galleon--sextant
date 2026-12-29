@@ -265,10 +265,33 @@
         ny = dy / (ry * ry) / nLen;
       }
 
-      // Apply smooth knockback away from the moving shoal
-      const knockSpeed = inSafeLane ? 160 : 285;
-      p.vx = nx * knockSpeed + s.vx * 0.25;
-      p.vy = ny * knockSpeed + s.vy * 0.25;
+      // Apply unified mass-weighted impulse + outward separation from moving shoal
+      if (GS.physics) {
+        GS.physics.resolveImpulse(
+          p,
+          nx,
+          ny,
+          s.vx,
+          s.vy,
+          inSafeLane ? 0.35 : 0.65,
+          0.18,
+          1 / GS.physics.CONSTANTS.shoalMass
+        );
+        const minKick = inSafeLane ? 145 : 230;
+        const vnAfter = p.vx * nx + p.vy * ny;
+        if (vnAfter < minKick) {
+          p.vx += nx * (minKick - vnAfter);
+          p.vy += ny * (minKick - vnAfter);
+        }
+        if (GS.physics.isSupportingNormal(nx, ny)) {
+          p.isGrounded = true;
+          p.groundNormal = { x: nx, y: ny };
+        }
+      } else {
+        const knockSpeed = inSafeLane ? 160 : 285;
+        p.vx = nx * knockSpeed + s.vx * 0.25;
+        p.vy = ny * knockSpeed + s.vy * 0.25;
+      }
       p.collidingSurface = `shoal-${s.pattern}`;
       s.hitFlash = 1;
 

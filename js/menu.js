@@ -220,6 +220,9 @@
     if (GS.gravity) {
       GS.gravity.reset();
     }
+    if (GS.physics) {
+      GS.physics.reset();
+    }
     syncModeUI();
   }
 

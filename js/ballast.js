@@ -240,9 +240,36 @@
       p.x = obs.x + nx * minDist;
       p.y = obs.y + ny * minDist;
 
-      const knock = inSafeLane ? 175 : 295;
-      p.vx = nx * knock + obs.vx * 0.35;
-      p.vy = ny * knock + obs.vy * 0.35;
+      if (GS.physics) {
+        const otherMass =
+          obs.kind === "cannon"
+            ? GS.physics.CONSTANTS.cannonMass
+            : GS.physics.CONSTANTS.pendulumMass;
+        GS.physics.resolveImpulse(
+          p,
+          nx,
+          ny,
+          obs.vx,
+          obs.vy,
+          inSafeLane ? 0.32 : 0.62,
+          0.22,
+          1 / otherMass
+        );
+        const minKick = inSafeLane ? 155 : 240;
+        const vnAfter = p.vx * nx + p.vy * ny;
+        if (vnAfter < minKick) {
+          p.vx += nx * (minKick - vnAfter);
+          p.vy += ny * (minKick - vnAfter);
+        }
+        if (GS.physics.isSupportingNormal(nx, ny)) {
+          p.isGrounded = true;
+          p.groundNormal = { x: nx, y: ny };
+        }
+      } else {
+        const knock = inSafeLane ? 175 : 295;
+        p.vx = nx * knock + obs.vx * 0.35;
+        p.vy = ny * knock + obs.vy * 0.35;
+      }
       p.collidingSurface = `ballast-${obs.kind}`;
       obs.ref.hitFlash = 1;
 
