@@ -8,6 +8,69 @@
   const LANE_HALF_WIDTH = 34;
   const GATE_RADIUS = 34;
   const ACTIVATION_DURATION = 1.45; // seconds for cascading light wave
+  const BEST_SCORE_KEY = "galleon_sextant_best_v1";
+
+  function loadBestScore() {
+    try {
+      const saved = Number(global.localStorage.getItem(BEST_SCORE_KEY));
+      if (Number.isFinite(saved) && saved > state.bestScore) {
+        state.bestScore = saved;
+      }
+    } catch (_err) {
+      // Ignore storage errors
+    }
+  }
+
+  function saveBestScore() {
+    try {
+      global.localStorage.setItem(BEST_SCORE_KEY, String(state.bestScore));
+    } catch (_err) {
+      // Ignore storage errors
+    }
+  }
+
+  function computeCompletionSummary(passageBonus, hullBonus, isNewBest) {
+    const hull = GS.shoals && GS.shoals.state ? GS.shoals.state.hull : 3;
+    const maxHull = GS.shoals && GS.shoals.state ? GS.shoals.state.maxHull : 3;
+    const elapsedSec = GS.hud && GS.hud.getElapsedSeconds ? GS.hud.getElapsedSeconds() : 0;
+    const formattedTime = GS.hud && GS.hud.formatTime ? GS.hud.formatTime(elapsedSec) : "00:00";
+    const bearingsLocked = GS.sextant && GS.sextant.state ? GS.sextant.state.bearingsLocked : 0;
+    const mirrorTotal = GS.mirrors && GS.mirrors.state ? GS.mirrors.state.receivers.length : 1;
+    const mirrorLocked = GS.mirrors && GS.mirrors.state
+      ? GS.mirrors.state.receivers.filter((r) => r.locked).length
+      : mirrorTotal;
+    const tutProg = GS.tutorial && GS.tutorial.isActive() && GS.tutorial.getProgress
+      ? GS.tutorial.getProgress()
+      : null;
+
+    // 1–3 Star performance rating
+    let stars = 1;
+    if (hull >= maxHull && elapsedSec <= 95) {
+      stars = 3;
+    } else if (hull >= 2 || elapsedSec <= 120) {
+      stars = 2;
+    }
+    if (tutProg && tutProg.done === tutProg.total && hull >= 2) {
+      stars = 3;
+    }
+
+    return {
+      stars,
+      passageBonus,
+      hullBonus,
+      hull,
+      maxHull,
+      elapsedSec,
+      formattedTime,
+      bearingsLocked,
+      mirrorLocked,
+      mirrorTotal,
+      tutProg,
+      totalScore: state.score,
+      bestScore: state.bestScore,
+      isNewBest,
+    };
+  }
 
   // Curved safe navigation corridors (keep clear of top HUD & bottom-right sextant)
   const LEVEL_LANES = Object.freeze({
@@ -158,22 +221,53 @@
     };
   }
 
-  function showPassageBanner() {
+  function showPassageBanner(summary) {
     const banner = document.getElementById("passage-banner");
     if (!banner) return;
+    const kickerEl = document.getElementById("passage-kicker");
     const titleEl = document.getElementById("passage-title");
     const subEl = document.getElementById("passage-subtitle");
+    const starsEl = document.getElementById("passage-stars");
+    const summaryEl = document.getElementById("passage-summary");
     const nextBtn = document.getElementById("btn-next-level");
     const lvl = GS.getSelectedLevel();
     const hasNext = state.level < CONFIG.levels.length;
 
+    if (kickerEl) {
+      kickerEl.textContent =
+        state.level === 1 ? "Training Chamber Complete" : "Safe Sea Lane Navigated";
+    }
     if (titleEl) {
       titleEl.textContent = hasNext
-        ? `Safe Passage Cleared!`
+        ? `Level ${lvl.id} Cleared!`
         : `Abyssal Voyage Complete!`;
     }
     if (subEl) {
-      subEl.textContent = `Level ${lvl.id} • ${lvl.name} — Total Score: ${state.score}`;
+      subEl.textContent = `${lvl.name} (${lvl.depth}) mastered.`;
+    }
+    if (starsEl && summary) {
+      const starNodes = starsEl.querySelectorAll(".star");
+      starNodes.forEach((node, idx) => {
+        node.classList.toggle("is-earned", idx < summary.stars);
+      });
+    }
+    if (summaryEl && summary) {
+      const newBadge = summary.isNewBest
+        ? '<span class="best-badge">New Best</span>'
+        : "";
+      const tutRow = summary.tutProg
+        ? `<div class="summary-row"><span>Training Objectives</span><strong>${summary.tutProg.done}/${summary.tutProg.total}</strong></div>`
+        : "";
+      summaryEl.innerHTML = `
+        <div class="summary-row"><span>Clear Time</span><strong>${summary.formattedTime}</strong></div>
+        <div class="summary-row"><span>Mirrors Aligned</span><strong>${summary.mirrorLocked}/${summary.mirrorTotal}</strong></div>
+        <div class="summary-row"><span>Sextant Bearings</span><strong>${summary.bearingsLocked}</strong></div>
+        ${tutRow}
+        <div class="summary-row"><span>Safe Passage Bonus</span><strong>+${summary.passageBonus}</strong></div>
+        <div class="summary-row"><span>Hull Integrity (${summary.hull}/${summary.maxHull})</span><strong>+${summary.hullBonus}</strong></div>
+        <div class="summary-row is-total"><span>Total Score${newBadge}</span><strong>${summary.totalScore}</strong></div>
+        <div class="summary-row"><span>Best Score</span><strong>${summary.bestScore}</strong></div>
+      `;
     }
     if (nextBtn) {
       nextBtn.hidden = !hasNext;
@@ -221,16 +315,31 @@
         Math.hypot(p.x - gate.x, p.y - gate.y) <= GATE_RADIUS + p.radius
       ) {
         laneState.gateReached = true;
-        const bonus = 500 + state.level * 100;
-        state.score += bonus;
-        state.bestScore = Math.max(state.bestScore, state.score);
+        // Mark tutorial gate step done immediately before computing summary
+        if (GS.tutorial && GS.tutorial.state) {
+          GS.tutorial.state.reachedGate = true;
+          if (GS.tutorial.syncDOM) GS.tutorial.syncDOM();
+        }
+
+        const passageBonus = 500 + state.level * 100;
+        const intactHull = GS.shoals && GS.shoals.state ? GS.shoals.state.hull : 3;
+        const hullBonus = intactHull * 150;
+        const prevBest = state.bestScore;
+
+        state.score += passageBonus + hullBonus;
+        const isNewBest = state.score > prevBest;
+        if (isNewBest) {
+          state.bestScore = state.score;
+          saveBestScore();
+        }
         if (GS.menu && GS.menu.updateLevelUI) {
           GS.menu.updateLevelUI();
         }
         if (GS.audio) {
           GS.audio.playStartGame();
         }
-        showPassageBanner();
+        const summary = computeCompletionSummary(passageBonus, hullBonus, isNewBest);
+        showPassageBanner(summary);
       }
     } else {
       laneState.playerInLane = false;
@@ -462,6 +571,7 @@
   }
 
   function init() {
+    loadBestScore();
     reset();
   }
 
@@ -474,6 +584,7 @@
     render,
     isPlayerInSafeLane,
     getDistanceToLane,
+    computeCompletionSummary,
     hidePassageBanner,
   };
 })(window);

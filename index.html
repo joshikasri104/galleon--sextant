@@ -230,6 +230,9 @@
               <span id="hud-hull-badge" class="depth-pill hud-hull">Hull: &hearts;&hearts;&hearts;</span>
             </div>
             <div class="hud-right">
+              <button id="btn-show-tutorial" class="menu-btn menu-btn-compact" type="button" hidden>
+                ? Guide
+              </button>
               <button id="btn-return-menu" class="menu-btn menu-btn-compact" type="button">
                 &larr; Menu
               </button>
@@ -255,8 +258,14 @@
         <!-- Level 1 Training Chamber Checklist -->
         <aside id="tutorial-card" class="tutorial-card" aria-label="Training Objectives" hidden>
           <div class="tutorial-header">
-            <span class="tutorial-title">Training Checklist</span>
-            <button id="btn-toggle-tutorial" class="tutorial-close" type="button" aria-label="Hide training guide">&times;</button>
+            <span class="tutorial-title">Training Objectives</span>
+            <div class="tutorial-header-right">
+              <span id="tut-progress-text" class="tut-progress-text">0/5</span>
+              <button id="btn-toggle-tutorial" class="tutorial-close" type="button" aria-label="Hide training guide">&times;</button>
+            </div>
+          </div>
+          <div class="tut-progress-track" aria-hidden="true">
+            <div id="tut-progress-fill" class="tut-progress-fill"></div>
           </div>
           <ol class="tutorial-list">
             <li id="tut-step-move" class="tut-item">
@@ -280,25 +289,38 @@
               <span>Enter Glowing <strong>Safe Passage Gate</strong></span>
             </li>
           </ol>
+          <p id="tut-tip-text" class="tut-tip-text">
+            Tip: Use WASD, Arrow keys, or hold Left Click to swim.
+          </p>
         </aside>
 
         <div id="playing-hint" class="playing-hint" hidden>
           WASD/Click Swim &bull; Space Boost &bull; Q/R Arm &bull; Z/X Ballast &bull; F Lock &bull; Drag Mirror / G&middot;H Rotate
         </div>
 
-        <!-- Safe Passage Completion Banner -->
+        <!-- Safe Passage Completion Screen with Score Summary -->
         <div id="passage-banner" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="passage-title" hidden>
           <div class="modal-card modal-narrow passage-card">
             <header class="modal-header passage-header">
               <div>
-                <p class="modal-kicker">Safe Sea Lane Navigated</p>
+                <p id="passage-kicker" class="modal-kicker">Safe Sea Lane Navigated</p>
                 <h2 id="passage-title" class="modal-title">Safe Passage Cleared!</h2>
               </div>
             </header>
+
+            <div id="passage-stars" class="passage-stars" aria-label="Performance rating">
+              <span class="star">&#9733;</span>
+              <span class="star">&#9733;</span>
+              <span class="star">&#9733;</span>
+            </div>
+
             <p id="passage-subtitle" class="instructions-intro"></p>
+
+            <div id="passage-summary" class="score-summary"></div>
+
             <footer class="modal-footer passage-actions">
               <button id="btn-passage-menu" class="menu-btn menu-btn-compact" type="button">Main Menu</button>
-              <button id="btn-replay-level" class="menu-btn menu-btn-compact" type="button">Replay</button>
+              <button id="btn-replay-level" class="menu-btn menu-btn-compact" type="button">&#8635; Replay</button>
               <button id="btn-next-level" class="menu-btn menu-btn-primary menu-btn-compact" type="button">Next Level &rarr;</button>
             </footer>
           </div>

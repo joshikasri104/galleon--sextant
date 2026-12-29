@@ -19,10 +19,23 @@
 
   let els = {};
 
+  const TIPS = Object.freeze({
+    move: "Tip: Use WASD, Arrow keys, or hold Left Click to swim.",
+    mirror: "Tip: Drag Mirror M1's brass rim, scroll, or press G / H.",
+    align: "Tip: Follow the dotted guide from M1 → M2 into Receiver A!",
+    sextant: "Tip: Use Q/R for angle, Z/X for ballast, then press F to lock.",
+    gate: "Tip: Ride the glowing Safe Sea Lane into the golden Gate!",
+    done: "Well sailed, Captain! Training Chamber mastered.",
+  });
+
   function cacheElements() {
     els = {
       card: document.getElementById("tutorial-card"),
       toggleBtn: document.getElementById("btn-toggle-tutorial"),
+      reopenBtn: document.getElementById("btn-show-tutorial"),
+      progressText: document.getElementById("tut-progress-text"),
+      progressFill: document.getElementById("tut-progress-fill"),
+      tipText: document.getElementById("tut-tip-text"),
       stepMove: document.getElementById("tut-step-move"),
       stepMirror: document.getElementById("tut-step-mirror"),
       stepAlign: document.getElementById("tut-step-align"),
@@ -59,26 +72,47 @@
     const showCard = isActive() && !tut.dismissed;
     els.card.hidden = !showCard;
 
+    if (els.reopenBtn) {
+      els.reopenBtn.hidden = !(isActive() && tut.dismissed);
+    }
+
     if (!showCard) {
       return;
     }
 
     const items = [
-      { el: els.stepMove, done: tut.moved },
-      { el: els.stepMirror, done: tut.rotatedMirror },
-      { el: els.stepAlign, done: tut.alignedBeam },
-      { el: els.stepSextant, done: tut.lockedBearing },
-      { el: els.stepGate, done: tut.reachedGate },
+      { key: "move", el: els.stepMove, done: tut.moved },
+      { key: "mirror", el: els.stepMirror, done: tut.rotatedMirror },
+      { key: "align", el: els.stepAlign, done: tut.alignedBeam },
+      { key: "sextant", el: els.stepSextant, done: tut.lockedBearing },
+      { key: "gate", el: els.stepGate, done: tut.reachedGate },
     ];
 
     let foundCurrent = false;
+    let doneCount = 0;
+    let activeKey = "done";
+
     for (let i = 0; i < items.length; i += 1) {
       const it = items[i];
+      if (it.done) doneCount += 1;
       if (!it.el) continue;
       it.el.classList.toggle("is-done", it.done);
       const isCurrent = !it.done && !foundCurrent;
       it.el.classList.toggle("is-current", isCurrent);
-      if (isCurrent) foundCurrent = true;
+      if (isCurrent) {
+        foundCurrent = true;
+        activeKey = it.key;
+      }
+    }
+
+    if (els.progressText) {
+      els.progressText.textContent = `${doneCount}/5`;
+    }
+    if (els.progressFill) {
+      els.progressFill.style.width = `${(doneCount / 5) * 100}%`;
+    }
+    if (els.tipText) {
+      els.tipText.textContent = TIPS[activeKey] || TIPS.done;
     }
   }
 
@@ -200,11 +234,28 @@
     }
   }
 
+  function getProgress() {
+    const done =
+      (tut.moved ? 1 : 0) +
+      (tut.rotatedMirror ? 1 : 0) +
+      (tut.alignedBeam ? 1 : 0) +
+      (tut.lockedBearing ? 1 : 0) +
+      (tut.reachedGate ? 1 : 0);
+    return { done, total: 5 };
+  }
+
   function init() {
     cacheElements();
     if (els.toggleBtn) {
       els.toggleBtn.addEventListener("click", () => {
         tut.dismissed = true;
+        if (GS.audio) GS.audio.playClick();
+        syncDOM();
+      });
+    }
+    if (els.reopenBtn) {
+      els.reopenBtn.addEventListener("click", () => {
+        tut.dismissed = false;
         if (GS.audio) GS.audio.playClick();
         syncDOM();
       });
@@ -220,5 +271,6 @@
     render,
     syncDOM,
     isActive,
+    getProgress,
   };
 })(window);
